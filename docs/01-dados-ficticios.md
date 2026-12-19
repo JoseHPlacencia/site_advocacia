@@ -9,9 +9,9 @@
 
 | Campo | Valor fictício |
 |---|---|
-| Nome completo | **Helena Duarte Vasconcelos** *(nome inventado)* |
-| Nome de exibição / logotipo | Helena Vasconcelos · Advocacia |
-| Monograma | **HV** |
+| Nome completo | ~~Helena Duarte Vasconcelos~~ → **Miranda Poças** (real) |
+| Nome de exibição / logotipo | ~~Helena Vasconcelos~~ → **Miranda Poças · Advocacia** (real) |
+| Monograma | ~~HV~~ → **MP** (real) |
 | Registro | OAB/SP 000.000 |
 | Frase institucional | "Orientação jurídica com clareza, ética e atenção a cada detalhe." |
 | Descrição curta | "Atendimento jurídico individualizado, com escuta atenta e comunicação transparente em todas as etapas." |
@@ -62,7 +62,7 @@ Consultoria jurídica · Assessoria jurídica · Análise de documentos · Elabo
 
 | Uso | Placeholder |
 |---|---|
-| Foto profissional (Hero e Sobre) | Bloco ilustrado neutro com monograma "HV" e a legenda "Foto profissional" — **não** usaremos foto de banco de imagens de uma pessoa real, para não induzir o visitante a erro |
+| Foto profissional (Hero e Sobre) | Bloco ilustrado neutro com monograma e a legenda "Foto profissional" — **não** usaremos foto de banco de imagens de uma pessoa real, para não induzir o visitante a erro |
 | Imagem de ambiente (escritório) | Textura/ilustração abstrata em tons da paleta |
 | Open Graph (compartilhamento) | Gerada a partir do nome + monograma |
 
