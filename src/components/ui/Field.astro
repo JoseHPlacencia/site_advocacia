@@ -1,0 +1,55 @@
+---
+/*
+ * Campo de formulário acessível: rótulo visível, dica, erro ligado por aria-describedby.
+ * Estados: padrão · foco · erro (aria-invalid="true") · válido (data-valid).
+ * O JS da Fase 8 só alterna aria-invalid e preenche o texto de erro.
+ */
+interface Props {
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel' | 'textarea';
+  required?: boolean;
+  hint?: string;
+  error?: string;
+  autocomplete?: string;
+  placeholder?: string;
+  value?: string;
+  maxlength?: number;
+  inputmode?: 'text' | 'email' | 'tel' | 'numeric';
+}
+const { name, label, type = 'text', required = false, hint, error, autocomplete, placeholder, value, maxlength, inputmode } = Astro.props;
+const id = `f-${name}`;
+const describedby = [hint && `${id}-hint`, `${id}-error`].filter(Boolean).join(' ');
+const common: Record<string, any> = { id, name, required, autocomplete, placeholder, maxlength, 'aria-describedby': describedby, 'aria-invalid': error ? 'true' : undefined };
+---
+
+<div class="field">
+  <label for={id} class="field__label">{label}{required ? <span class="req" aria-hidden="true"> *</span> : <span class="opt"> (opcional)</span>}</label>
+  {type === 'textarea'
+    ? <textarea {...common} rows={6}>{value}</textarea>
+    : <input type={type} value={value} inputmode={inputmode} {...common} />}
+  {hint && <p class="field__hint" id={`${id}-hint`}>{hint}</p>}
+  <p class="field__error" id={`${id}-error`} aria-live="polite">{error}</p>
+</div>
+
+<style>
+  .field { display: grid; gap: var(--s-2); }
+  .field__label { font-weight: 600; font-size: var(--fs-sm); color: var(--navy-900); }
+  .req { color: var(--error); }
+  .opt { font-weight: 400; color: var(--muted); }
+  input, textarea {
+    width: 100%; min-height: 52px; padding: var(--s-3) var(--s-4);
+    background: #fff; border: 1px solid rgb(14 26 43 / 0.28); border-radius: var(--radius);
+    font-size: 1rem; line-height: 1.5; color: var(--ink);
+    transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  }
+  textarea { resize: vertical; min-height: 160px; }
+  input::placeholder, textarea::placeholder { color: #7a828f; }
+  input:hover, textarea:hover { border-color: rgb(14 26 43 / 0.5); }
+  input:focus-visible, textarea:focus-visible { outline: none; border-color: var(--navy-900); box-shadow: 0 0 0 3px rgb(184 149 90 / 0.45); }
+  [aria-invalid='true'] { border-color: var(--error); }
+  [aria-invalid='true']:focus-visible { box-shadow: 0 0 0 3px rgb(163 50 43 / 0.25); }
+  .field__hint { font-size: var(--fs-label); color: var(--muted); }
+  .field__error { font-size: var(--fs-label); color: var(--error); font-weight: 500; min-height: 1.2em; }
+  .field__error:empty { min-height: 0; }
+</style>

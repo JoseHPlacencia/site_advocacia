@@ -1,0 +1,11 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageStub from '@/components/ui/PageStub.astro';
+import { servicos } from '@/content/servicos';
+---
+
+<BaseLayout title="Serviços" description="Serviços jurídicos, modalidades de atendimento e orientações para o primeiro contato.">
+  <PageStub numero="04" titulo="Serviços" fase="Fase 7">
+    <ul>{servicos.map((s) => <li>{s.nome}</li>)}</ul>
+  </PageStub>
+</BaseLayout>

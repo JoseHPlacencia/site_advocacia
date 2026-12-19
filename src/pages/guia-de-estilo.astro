@@ -1,0 +1,149 @@
+---
+/* Guia de estilo interno — não indexado e fora do sitemap. Referência viva do design system. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Button from '@/components/ui/Button.astro';
+import TextLink from '@/components/ui/TextLink.astro';
+import Divider from '@/components/ui/Divider.astro';
+import Icon from '@/components/ui/Icon.astro';
+import AreaCard from '@/components/ui/AreaCard.astro';
+import ServiceItem from '@/components/ui/ServiceItem.astro';
+import PhotoFrame from '@/components/ui/PhotoFrame.astro';
+import Field from '@/components/ui/Field.astro';
+import Checkbox from '@/components/ui/Checkbox.astro';
+import Notice from '@/components/ui/Notice.astro';
+import { areas } from '@/content/areas';
+import { servicos } from '@/content/servicos';
+
+const cores = [
+  ['--navy-950', '#0A1320', 'Painéis, botões'], ['--navy-900', '#0E1A2B', 'Títulos, rodapé'], ['--navy-700', '#1B2B44', 'Ícones, hover escuro'],
+  ['--slate', '#3A5462', 'Palco do hero'], ['--ivory', '#FAF7F1', 'Fundo principal'], ['--sand', '#EFE7DA', 'Seções alternadas'],
+  ['--ink', '#1E2530', 'Texto · 14,4:1'], ['--muted', '#5A6372', 'Secundário · 5,7:1'], ['--gold', '#B8955A', 'Só decorativo'],
+  ['--gold-text', '#8A6A36', 'Texto dourado · 4,7:1'], ['--gold-light', '#D4B98A', 'Dourado no escuro · 9,2:1'], ['--error', '#A3322B', 'Erro · 6,4:1'],
+];
+const icones = ['scale', 'users', 'shopping-bag', 'shield-check', 'briefcase', 'building', 'message-square-text', 'handshake', 'file-search', 'file-pen-line', 'landmark', 'shield', 'message-circle', 'mail', 'map-pin', 'clock', 'phone', 'video', 'instagram', 'linkedin'];
+---
+
+<BaseLayout title="Guia de estilo" overlayHeader noindex>
+  <PageHero numero="Design system · Fase 2" titulo="Guia de" tituloItalico="estilo" cantoEsq={['Editorial jurídico', 'v0.2']} cantoDir={['Componentes', 'e tokens']} />
+
+  <section class="section">
+    <div class="container stack">
+      <SectionHeading numero="01" rotulo="Cores" linhas={['Paleta com contraste', '*verificado*']} intro="Dourado puro nunca é usado como texto sobre fundo claro." />
+      <ul role="list" class="swatches">
+        {cores.map(([t, hex, uso], i) => (
+          <li data-reveal style={`--d:${(i % 6) * 50}ms`}>
+            <span class="chip" style={`background: var(${t})`}></span>
+            <code>{t}</code><span class="hex">{hex}</span><span class="uso">{uso}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section surface-sand">
+    <div class="container stack">
+      <SectionHeading numero="02" rotulo="Tipografia" linhas={['Cormorant Garamond,', 'Manrope e *Roboto Mono*']} />
+      <div class="type" data-reveal>
+        <p class="label">H1 · display 500</p><p class="t-h1">Orientação jurídica</p>
+        <p class="label">H2</p><h2>Com clareza e <em>ética</em></h2>
+        <p class="label">H3</p><h3>Atendimento individualizado</h3>
+        <p class="label">Lead · Manrope 400</p><p class="lead">Cada caso é analisado de forma individual, com explicação clara das possibilidades, dos riscos e dos próximos passos.</p>
+        <p class="label">Corpo</p><p class="body">Texto corrido em 17 px com entrelinha de 1,65 e no máximo ~68 caracteres por linha, para leitura confortável em qualquer tela.</p>
+        <p class="label">Rótulo · Roboto Mono caixa-alta</p><p class="label">03 — Áreas de atuação</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container stack">
+      <SectionHeading numero="03" rotulo="Ações" linhas={['Botões-painel', 'e *links*']} intro="Retangulares, com preenchimento que desliza no hover. Altura mínima de 48 px." />
+      <div class="row" data-reveal>
+        <Button href="#">Agendar atendimento</Button>
+        <Button href="#" variant="outline" icon="arrow-right">Conhecer as áreas</Button>
+        <Button disabled>Desabilitado</Button>
+        <TextLink href="#">Ver todos os serviços</TextLink>
+        <TextLink href="https://example.com" external>Link externo</TextLink>
+      </div>
+    </div>
+  </section>
+  <section class="section surface-navy" style="padding-block: var(--s-9)">
+    <div class="container row" data-reveal>
+      <Button href="#" variant="light" icon="message-circle">WhatsApp</Button>
+      <Button href="#" variant="ghost-light">Enviar mensagem</Button>
+      <TextLink href="#">Política de privacidade</TextLink>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container stack">
+      <SectionHeading numero="04" rotulo="Ícones" linhas={['Lucide, traço *1,25*']} />
+      <ul role="list" class="icons" data-reveal>
+        {icones.map((n) => <li><Icon name={n} size={26} /><code>{n}</code></li>)}
+      </ul>
+      <Divider />
+    </div>
+  </section>
+
+  <section class="section surface-sand">
+    <div class="container stack">
+      <SectionHeading numero="05" rotulo="Cards de área" linhas={['Resumo e *detalhado*']} />
+      <div class="grid3">{areas.slice(0, 3).map((a, i) => <AreaCard area={a} index={i} href={`/areas-de-atuacao#${a.slug}`} />)}</div>
+      <AreaCard area={areas[1]} index={1} detalhado />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container stack">
+      <SectionHeading numero="06" rotulo="Serviços" linhas={['Linhas *editoriais*']} />
+      <div>{servicos.slice(0, 3).map((s, i) => <ServiceItem servico={s} index={i} />)}</div>
+    </div>
+  </section>
+
+  <section class="section surface-sand">
+    <div class="container split">
+      <PhotoFrame caption="Moldura · espaço reservado (slate)" />
+      <PhotoFrame tone="sand" ratio="1 / 1" caption="Moldura · espaço reservado (areia)" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <SectionHeading numero="07" rotulo="Formulário" linhas={['Campos com', 'estados *claros*']} intro="Rótulo sempre visível, erro em texto (não só cor) e anunciado a leitores de tela." />
+      <form class="form" novalidate onsubmit="return false">
+        <Field name="nome" label="Nome" required autocomplete="name" />
+        <Field name="email" label="E-mail" type="email" required autocomplete="email" value="nome@" error="Informe um e-mail válido, por exemplo nome@dominio.com.br." />
+        <Field name="telefone" label="Telefone" type="tel" autocomplete="tel" inputmode="tel" hint="Com DDD. Usado apenas para retorno." />
+        <Field name="mensagem" label="Mensagem" type="textarea" required maxlength={2000} />
+        <Checkbox name="consentimento" required>Li e concordo com a <a href="/politica-de-privacidade">Política de Privacidade</a>.</Checkbox>
+        <Button type="submit" icon="arrow-right">Enviar mensagem</Button>
+        <Notice tone="success" title="Mensagem enviada.">Obrigado pelo contato. O retorno será feito pelo e-mail ou telefone informado.</Notice>
+        <Notice tone="error" title="Não foi possível enviar.">Verifique sua conexão e tente novamente, ou use o WhatsApp.</Notice>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .stack { display: grid; gap: var(--s-8); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--s-5); }
+  .swatches li { display: grid; gap: 4px; font-size: var(--fs-sm); }
+  .chip { height: 88px; border: 1px solid var(--line); margin-bottom: var(--s-2); }
+  .swatches code, .icons code { font: 400 0.75rem/1.3 var(--font-mono); }
+  .hex { color: var(--muted); font-family: var(--font-mono); font-size: 0.75rem; }
+  .uso { color: var(--muted); }
+  .type { display: grid; gap: var(--s-2); }
+  .type .label:not(:first-child) { margin-top: var(--s-6); }
+  .t-h1 { font: 500 var(--fs-h1) / 1.05 var(--font-display); color: var(--navy-900); }
+  .lead { font-size: var(--fs-lead); max-width: 60ch; }
+  .body { max-width: var(--read-w); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: center; }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s-5); }
+  .icons li { display: grid; gap: var(--s-2); justify-items: start; color: var(--navy-700); }
+  .grid3 { display: grid; gap: var(--s-5); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .split { display: grid; gap: var(--s-8); align-items: start; }
+  @media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; } }
+  .form { display: grid; gap: var(--s-5); }
+  .form :global(.btn) { justify-self: start; }
+</style>

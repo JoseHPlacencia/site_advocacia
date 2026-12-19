@@ -1,0 +1,79 @@
+---
+/* Abordagem e atendimento: filosofia em destaque, 3 pilares e modalidades (presencial/online). */
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import PhotoFrame from '@/components/ui/PhotoFrame.astro';
+import TextLink from '@/components/ui/TextLink.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { sobre } from '@/content/sobre';
+import { site } from '@/content/site';
+import { home } from '@/content/paginas';
+interface Props { numero?: string; rotulo?: string; linhas?: string[]; mostrarLink?: boolean; mostrarFoto?: boolean }
+const t = home.abordagem;
+const { numero = '02', rotulo = t.rotulo, linhas = t.linhas, mostrarLink = true, mostrarFoto = true } = Astro.props;
+const icones = { presencial: 'map-pin', online: 'video' } as const;
+---
+
+<section class="section surface-sand" aria-label={rotulo}>
+  <div class:list={['container', 'apr', { 'apr--nofoto': !mostrarFoto }]}>
+    {mostrarFoto && <div class="apr__media"><PhotoFrame ratio="4 / 5" /></div>}
+    <div class="apr__body">
+      <div class="apr__intro">
+      <SectionHeading numero={numero} rotulo={rotulo} linhas={linhas} />
+      <blockquote class="apr__quote" data-reveal>
+        <p>{sobre.filosofia}</p>
+      </blockquote>
+      </div>
+      <div class="apr__detail">
+      <ol class="apr__pilares" role="list">
+        {sobre.pilares.map((p, i) => (
+          <li data-reveal style={`--d: ${i * 90}ms`}>
+            <span class="label">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="apr__mod" data-reveal>
+        <p class="label">{t.modalidadesTitulo}</p>
+        <ul role="list">
+          {site.contato.modalidades.map((m) => (
+            <li><Icon name={icones[m]} size={22} /><div><strong>{t.modalidades[m].titulo}</strong><span>{t.modalidades[m].texto}</span></div></li>
+          ))}
+        </ul>
+      </div>
+      {mostrarLink && <TextLink href="/sobre">{t.link}</TextLink>}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .apr { display: grid; gap: var(--s-8); align-items: start; }
+  .apr__body, .apr__intro, .apr__detail { display: grid; gap: var(--s-7); justify-items: start; align-items: start; }
+  .apr__detail { width: 100%; }
+  .apr__quote { position: relative; padding-left: var(--s-6); border-left: 1px solid var(--gold); }
+  .apr__quote p { font: italic 500 var(--fs-h4) / 1.35 var(--font-display); color: var(--navy-900); max-width: 34ch; }
+  .apr__pilares { display: grid; gap: var(--s-5); width: 100%; }
+  .apr__pilares { gap: 0; }
+  .apr__pilares li { display: grid; grid-template-columns: 56px 1fr; gap: var(--s-1) var(--s-4); padding-block: var(--s-5); border-top: 1px solid var(--line); }
+  .apr__pilares li:last-child { border-bottom: 1px solid var(--line); }
+  .apr__pilares .label { grid-row: span 2; padding-top: 0.55em; }
+  .apr__pilares h3 { font-size: var(--fs-h4); }
+  .apr__pilares p { color: var(--muted); font-size: var(--fs-sm); }
+  .apr__mod { display: grid; gap: var(--s-4); width: 100%; }
+  .apr__mod ul { display: grid; gap: var(--s-4); }
+  .apr__mod li { display: grid; grid-template-columns: auto 1fr; gap: var(--s-4); align-items: start; padding: var(--s-4) var(--s-5); background: var(--ivory); border: 1px solid var(--line); }
+  .apr__mod li :global(svg) { color: var(--gold-text); margin-top: 2px; }
+  .apr__mod strong { display: block; font-weight: 600; color: var(--navy-900); }
+  .apr__mod span { color: var(--muted); font-size: var(--fs-sm); }
+  @media (min-width: 700px) {
+    .apr__mod ul { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1024px) {
+    .apr { grid-template-columns: 5fr 7fr; gap: var(--s-9); }
+    .apr--nofoto { grid-template-columns: 1fr; }
+    .apr--nofoto .apr__body { grid-template-columns: 5fr 7fr; gap: var(--s-9); }
+    .apr--nofoto .apr__intro { position: sticky; top: 110px; }
+    .apr__media { position: sticky; top: 110px; }
+  }
+</style>

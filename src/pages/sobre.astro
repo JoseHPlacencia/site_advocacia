@@ -1,0 +1,131 @@
+---
+/*
+ * Sobre mim — apresentação, formação, experiência, filosofia e abordagem de atendimento.
+ * Todos os dados vêm de content/sobre.ts e content/site.ts; listas vazias ocultam o bloco.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import PhotoFrame from '@/components/ui/PhotoFrame.astro';
+import Approach from '@/components/sections/Approach.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
+import { site, oabTexto } from '@/content/site';
+import { sobre } from '@/content/sobre';
+import { sobrePagina as t } from '@/content/paginas';
+
+const grupos = [
+  { titulo: t.formacao.grupos.formacao, itens: sobre.formacao },
+  { titulo: t.formacao.grupos.especializacoes, itens: sobre.especializacoes },
+  { titulo: t.formacao.grupos.cursos, itens: sobre.cursos },
+].filter((g) => g.itens.length > 0);
+const [lead, ...resto] = sobre.biografia;
+const [primeiroNome, ...demais] = site.nome.split(' ');
+const sobrenome = demais.join(' ');
+---
+
+<BaseLayout title="Sobre" description={`Trajetória, formação e forma de atendimento de ${site.nome}, ${oabTexto}.`} overlayHeader>
+  <PageHero
+    numero="02 — Sobre"
+    titulo={t.hero.titulo}
+    tituloItalico={t.hero.tituloItalico}
+    cantoEsq={[site.nomeExibicao, oabTexto]}
+    cantoDir={['Atendimento', site.contato.modalidades.join(' e ')]}
+  />
+
+  <!-- Apresentação -->
+  <section class="section" aria-label={t.intro.rotulo}>
+    <div class="container intro">
+      <div class="intro__media"><PhotoFrame priority ratio="4 / 5" /></div>
+      <div class="intro__body">
+        <p class="label" data-reveal>01 — {t.intro.rotulo}</p>
+        <h2 class="intro__name" data-reveal="rise">
+          <span class="ln"><span>{primeiroNome}</span></span>
+          {sobrenome && <span class="ln"><span><em>{sobrenome}</em></span></span>}
+        </h2>
+        <p class="intro__oab label" data-reveal>Advogada · {oabTexto}</p>
+        <div class="intro__bio" data-reveal style="--d: 150ms">
+          <p class="intro__lead">{lead}</p>
+          {resto.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formação -->
+  {grupos.length > 0 && (
+    <section class="section surface-sand" aria-label={t.formacao.rotulo}>
+      <div class="container two">
+        <SectionHeading numero="02" rotulo={t.formacao.rotulo} linhas={t.formacao.linhas} />
+        <div class="groups">
+          {grupos.map((g, gi) => (
+            <div class="group" data-reveal style={`--d: ${gi * 90}ms`}>
+              <h3 class="label">{g.titulo}</h3>
+              <ul role="list" class="rows">
+                {g.itens.map((it) => (
+                  <li>
+                    <span class="rows__year">{it.ano}</span>
+                    <div><p class="rows__title">{it.titulo}</p><p class="rows__sub">{it.instituicao}</p></div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Experiência -->
+  {sobre.experiencia.length > 0 && (
+    <section class="section" aria-label={t.experiencia.rotulo}>
+      <div class="container two">
+        <SectionHeading numero="03" rotulo={t.experiencia.rotulo} linhas={t.experiencia.linhas} />
+        <ol role="list" class="timeline">
+          {sobre.experiencia.map((x, i) => (
+            <li data-reveal style={`--d: ${i * 90}ms`}>
+              <span class="timeline__dot" aria-hidden="true"></span>
+              <p class="label">{x.periodo}</p>
+              <p class="timeline__title">{x.atuacao}</p>
+              <p class="rows__sub">{x.local}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <Approach numero="04" rotulo={t.atendimento.rotulo} linhas={t.atendimento.linhas} mostrarFoto={false} mostrarLink={false} />
+  <CtaBand numero="05" />
+</BaseLayout>
+
+<style>
+  .intro { display: grid; gap: var(--s-8); align-items: center; }
+  .intro__body { display: grid; gap: var(--s-5); }
+  .intro__name { font-size: var(--fs-h2); }
+  .intro__name em { color: var(--gold-text); }
+  .intro__oab { color: var(--muted); }
+  .intro__bio { display: grid; gap: var(--s-4); max-width: 60ch; padding-top: var(--s-5); border-top: 1px solid var(--line); }
+  .intro__lead { font-size: var(--fs-lead); color: var(--navy-900); }
+  .intro__bio p:not(.intro__lead) { color: var(--muted); }
+
+  .two { display: grid; gap: var(--s-8); align-items: start; }
+  .groups { display: grid; gap: var(--s-7); }
+  .group { display: grid; gap: var(--s-4); }
+  .rows li { display: grid; grid-template-columns: 96px 1fr; gap: var(--s-4); padding-block: var(--s-4); border-top: 1px solid var(--line); }
+  .rows li:last-child { border-bottom: 1px solid var(--line); }
+  .rows__year { font: 400 var(--fs-label) / 1.6 var(--font-mono); color: var(--gold-text); padding-top: 0.2em; }
+  .rows__title, .timeline__title { font: 500 var(--fs-h4) / 1.25 var(--font-display); color: var(--navy-900); }
+  .rows__sub { color: var(--muted); font-size: var(--fs-sm); margin-top: var(--s-1); }
+
+  .timeline { position: relative; display: grid; gap: var(--s-7); padding-left: var(--s-7); }
+  .timeline::before { content: ''; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: var(--gold); }
+  .timeline li { position: relative; display: grid; gap: var(--s-2); }
+  .timeline__dot { position: absolute; left: calc(-1 * var(--s-7)); top: 4px; width: 11px; height: 11px; border: 1px solid var(--gold); background: var(--ivory); rotate: 45deg; }
+
+  @media (min-width: 900px) {
+    .intro { grid-template-columns: 5fr 6fr; gap: var(--s-9); }
+    .two { grid-template-columns: 5fr 7fr; gap: var(--s-9); }
+    .two > :first-child { position: sticky; top: 110px; }
+  }
+  @media (max-width: 480px) { .rows li { grid-template-columns: 1fr; gap: var(--s-1); } }
+</style>

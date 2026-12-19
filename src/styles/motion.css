@@ -1,0 +1,44 @@
+/*
+ * Sistema de movimento. Os estados iniciais só existem com html.motion,
+ * que o script inline do <head> adiciona quando o movimento é permitido.
+ * Sem JS ou com prefers-reduced-motion, tudo aparece pronto.
+ *
+ * Uso:  data-reveal            → fade + subida curta
+ *       data-reveal="rise"     → linhas sobem por máscara (filhos .ln > span)
+ *       data-reveal="draw"     → fio se desenha da esquerda (scaleX)
+ *       data-reveal="wipe"     → painel abre da esquerda (clip-path)
+ *       style="--d: 120ms"     → atraso (escalonamento)
+ */
+.motion [data-reveal] { transition-delay: var(--d, 0ms); }
+
+.motion [data-reveal='']:not(.is-in),
+.motion [data-reveal='fade']:not(.is-in) { opacity: 0; translate: 0 16px; }
+.motion [data-reveal=''],
+.motion [data-reveal='fade'] {
+  transition-property: opacity, translate;
+  transition-duration: 700ms;
+  transition-timing-function: var(--ease-rise);
+}
+
+.ln { display: block; }
+.ln > span { display: inline-block; }
+.motion [data-reveal='rise'] .ln { overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.motion [data-reveal='rise'] .ln > span {
+  transition: translate 900ms var(--ease-rise);
+  transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 70ms);
+}
+.motion [data-reveal='rise']:not(.is-in) .ln > span { translate: 0 105%; }
+
+/* draw/wipe não podem zerar a caixa do próprio alvo (o IntersectionObserver deixaria de vê-lo):
+   draw anima o background-size; wipe recorta os filhos. */
+.motion [data-reveal='draw'] { background-repeat: no-repeat; background-position: left center; transition: background-size 1150ms var(--ease-draw) var(--d, 0ms); }
+.motion [data-reveal='draw']:not(.is-in) { background-size: 0% 100%; }
+
+.motion [data-reveal='wipe'] > * { transition: clip-path 750ms var(--ease-panel) var(--d, 0ms); }
+.motion [data-reveal='wipe']:not(.is-in) > * { clip-path: inset(0 100% 0 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .motion [data-reveal], .motion [data-reveal] > * { opacity: 1 !important; translate: none !important; clip-path: none !important; }
+  .motion [data-reveal='draw'] { background-size: 100% 100% !important; }
+  .motion [data-reveal] .ln > span { translate: none !important; }
+}

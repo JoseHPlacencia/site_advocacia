@@ -1,0 +1,34 @@
+---
+/* Serviço em linha editorial: número | nome + resumo | atividades. Separado por fios. */
+import Icon from './Icon.astro';
+import type { Servico } from '@/content/schema';
+interface Props { servico: Servico; index: number }
+const { servico, index } = Astro.props;
+const n = String(index + 1).padStart(2, '0');
+---
+
+<article class="svc" data-reveal style={`--d: ${(index % 2) * 80}ms`}>
+  <span class="label svc__n">{n}</span>
+  <div class="svc__main">
+    <h3 class="svc__title"><Icon name={servico.icone} size={22} class="svc__icon" />{servico.nome}</h3>
+    <p class="svc__text">{servico.resumo}</p>
+  </div>
+  <ul role="list" class="svc__list">{servico.atividades.map((a) => <li>{a}</li>)}</ul>
+</article>
+
+<style>
+  .svc {
+    display: grid; gap: var(--s-4); padding-block: var(--s-6); border-top: 1px solid var(--line);
+    grid-template-columns: 1fr;
+  }
+  .svc__title { display: flex; align-items: center; gap: var(--s-3); font-size: var(--fs-h4); }
+  .svc :global(.svc__icon) { color: var(--gold-text); flex: none; }
+  .svc__text { color: var(--muted); margin-top: var(--s-2); max-width: 46ch; }
+  .svc__list { display: grid; gap: var(--s-2); }
+  .svc__list li { position: relative; padding-left: var(--s-5); font-size: var(--fs-sm); }
+  .svc__list li::before { content: ''; position: absolute; left: 0; top: 0.8em; width: 10px; height: 1px; background: var(--gold); }
+  @media (min-width: 860px) {
+    .svc { grid-template-columns: 80px 1.2fr 1fr; gap: var(--s-6); align-items: start; }
+    .svc__n { padding-top: 0.6em; }
+  }
+</style>

@@ -1,0 +1,12 @@
+---
+/* Fio dourado de 1px que se desenha ao entrar na tela. */
+interface Props { tone?: 'gold' | 'line'; class?: string }
+const { tone = 'gold', class: cls } = Astro.props;
+---
+
+<hr class:list={['divider', `divider--${tone}`, cls]} data-reveal="draw" />
+
+<style>
+  .divider { --c: var(--gold); border: 0; height: 1px; width: 100%; background: linear-gradient(var(--c), var(--c)) left / 100% 100% no-repeat; }
+  .divider--line { --c: var(--line); }
+</style>

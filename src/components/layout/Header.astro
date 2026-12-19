@@ -1,0 +1,229 @@
+---
+/*
+ * Header global — painel sólido (linguagem da referência), fixo no topo.
+ * - Desktop (≥ 1024px): monograma + nome + links + botão "Agendar".
+ * - Mobile/tablet: monograma + botão de duas linhas (como na referência) que abre o menu em <dialog>.
+ * - Rolagem: some ao descer e volta ao subir; ganha sombra fina quando não está no topo.
+ * - Primeira visita da sessão: o painel abre do centro (clip-path), como na referência.
+ */
+import { nav } from '@/lib/nav';
+import { site, oabTexto } from '@/content/site';
+import { whatsappUrl } from '@/lib/whatsapp';
+import Icon from '@/components/ui/Icon.astro';
+import Rings from '@/components/decor/Rings.astro';
+
+const atual = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const isAtual = (href: string) => (href === '/' ? atual === '/' : atual.startsWith(href));
+---
+
+<header class="hdr" data-hdr>
+  <nav class="hdr__panel" aria-label="Principal">
+    <a class="hdr__brand" href="/" aria-label={`${site.nomeExibicao}, página inicial`}>
+      <span class="hdr__mono" aria-hidden="true">{site.monograma}</span>
+      <span class="hdr__name" aria-hidden="true">{site.nomeExibicao}</span>
+    </a>
+
+    <ul role="list" class="hdr__links">
+      {nav.slice(1).map((item) => (
+        <li><a href={item.href} aria-current={isAtual(item.href) ? 'page' : undefined}>{item.label}</a></li>
+      ))}
+    </ul>
+
+    <a class="hdr__cta" href={whatsappUrl()} target="_blank" rel="noopener">
+      Agendar<span class="sr-only"> atendimento pelo WhatsApp (abre em nova aba)</span>
+    </a>
+
+    <button class="hdr__toggle" type="button" aria-haspopup="dialog" aria-controls="menu-mobile" aria-expanded="false" data-menu-open>
+      <span class="sr-only">Abrir menu</span>
+    </button>
+  </nav>
+</header>
+
+<dialog class="mm" id="menu-mobile" aria-label="Menu" data-menu>
+  <div class="mm__rings" aria-hidden="true"><Rings /></div>
+  <div class="mm__top">
+    <a class="hdr__brand" href="/" aria-label={`${site.nomeExibicao}, página inicial`}>
+      <span class="hdr__mono" aria-hidden="true">{site.monograma}</span>
+    </a>
+    <button class="mm__close" type="button" data-menu-close><span class="sr-only">Fechar menu</span></button>
+  </div>
+
+  <ul role="list" class="mm__links">
+    {nav.map((item, i) => (
+      <li class="ln" style={`--i: ${i}`}>
+        <a href={item.href} aria-current={isAtual(item.href) ? 'page' : undefined}>
+          <span class="mm__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <div class="mm__foot">
+    <a class="mm__wa" href={whatsappUrl()} target="_blank" rel="noopener">
+      <Icon name="message-circle" size={18} strokeWidth={1.5} />WhatsApp {site.contato.whatsappExibicao}
+      <span class="sr-only">(abre em nova aba)</span>
+    </a>
+    <a href={`mailto:${site.contato.email}`}>{site.contato.email}</a>
+    <p>{oabTexto}</p>
+  </div>
+</dialog>
+
+<script>
+  const hdr = document.querySelector<HTMLElement>('[data-hdr]')!;
+  const dlg = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!;
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Entrada do painel só na primeira página da sessão
+  if (!reduce && !sessionStorage.getItem('hdr-seen')) {
+    hdr.classList.add('hdr--intro');
+    sessionStorage.setItem('hdr-seen', '1');
+  }
+
+  // Some ao descer, volta ao subir
+  // Só alterna classes (barato): roda direto no evento, sem depender de requestAnimationFrame.
+  let lastY = scrollY;
+  const onScroll = () => {
+    const y = Math.max(0, scrollY);
+    if (Math.abs(y - lastY) < 4 && y > 24) return; // ignora micro-rolagens
+    hdr.classList.toggle('hdr--scrolled', y > 24);
+    hdr.classList.toggle('hdr--hidden', y > 320 && y > lastY && !dlg.open && !hdr.contains(document.activeElement));
+    lastY = y;
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  hdr.addEventListener('focusin', () => hdr.classList.remove('hdr--hidden'));
+
+  // Menu mobile: <dialog> modal → foco preso, Esc fecha, fundo inerte
+  const open = () => {
+    dlg.showModal();
+    document.documentElement.classList.add('menu-open');
+    openBtn.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => dlg.classList.add('is-open'));
+  };
+  const close = () => {
+    dlg.classList.remove('is-open');
+    openBtn.setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('menu-open');
+    const done = () => { dlg.close(); openBtn.focus(); };
+    reduce ? done() : setTimeout(done, 320);
+  };
+  openBtn.addEventListener('click', open);
+  closeBtn.addEventListener('click', close);
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  dlg.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { if (!a.target) dlg.classList.remove('is-open'); }));
+  matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches && dlg.open) close(); });
+</script>
+
+<style>
+  .hdr {
+    position: fixed; inset: 0 0 auto; z-index: 50;
+    padding: max(var(--s-4), env(safe-area-inset-top)) var(--gutter) 0;
+    transition: translate 450ms var(--ease-panel);
+    pointer-events: none;
+  }
+  .hdr--hidden { translate: 0 calc(-100% - 8px); }
+  .hdr__panel {
+    pointer-events: auto;
+    max-width: var(--max-w); margin-inline: auto; height: 56px;
+    display: flex; align-items: center; gap: var(--s-6);
+    background: var(--navy-950); color: var(--ivory);
+    padding: 0 0 0 var(--s-4);
+    transition: box-shadow var(--dur-base);
+  }
+  .hdr--scrolled .hdr__panel { box-shadow: 0 10px 30px -18px rgb(10 19 32 / 0.6); }
+  .hdr--intro .hdr__panel { animation: hdr-wipe 800ms var(--ease-panel) 150ms both; }
+  .hdr--intro .hdr__panel > * { animation: hdr-fade 600ms var(--ease-settle) 650ms both; }
+  @keyframes hdr-wipe { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes hdr-fade { from { opacity: 0; translate: 0 35%; } to { opacity: 1; translate: 0 0; } }
+
+  .hdr__brand { display: flex; align-items: center; gap: var(--s-3); text-decoration: none; margin-right: auto; padding-block: var(--s-2); }
+  .hdr__mono { font: 600 1.875rem / 1 var(--font-display); color: var(--gold-light); translate: 0 -2px; }
+  .hdr__name, .hdr__links a, .hdr__cta {
+    font: 400 var(--fs-label) / 1 var(--font-mono); letter-spacing: var(--tracking-mono); text-transform: uppercase;
+  }
+  .hdr__name { padding-left: var(--s-3); border-left: 1px solid rgb(250 247 241 / 0.2); }
+
+  .hdr__links { display: flex; gap: var(--s-6); }
+  .hdr__links a { position: relative; text-decoration: none; padding-block: var(--s-3); color: rgb(250 247 241 / 0.85); transition: color var(--dur-fast); }
+  .hdr__links a::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: var(--gold-light);
+    scale: 0 1; transform-origin: right; transition: scale var(--dur-base) var(--ease-panel);
+  }
+  .hdr__links a:hover { color: var(--ivory); }
+  .hdr__links a:hover::after, .hdr__links a[aria-current='page']::after { scale: 1 1; transform-origin: left; }
+  .hdr__links a[aria-current='page'] { color: var(--ivory); }
+
+  .hdr__cta {
+    align-self: stretch; display: flex; align-items: center; padding-inline: var(--s-6);
+    background: var(--gold-light); color: var(--navy-950); text-decoration: none;
+    transition: background var(--dur-fast);
+  }
+  .hdr__cta:hover { background: var(--ivory); }
+  .hdr :focus-visible, .mm :focus-visible { outline-color: var(--ivory); }
+  .hdr__cta:focus-visible { outline-offset: -4px; outline-color: var(--navy-950); }
+
+  /* Botão de duas linhas da referência → vira X no menu */
+  .hdr__toggle, .mm__close { position: relative; width: 56px; height: 56px; flex: none; }
+  .hdr__toggle::before, .hdr__toggle::after, .mm__close::before, .mm__close::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 20px; height: 1px; background: var(--ivory);
+    transition: translate var(--dur-base) var(--ease-panel), rotate var(--dur-base) var(--ease-panel);
+  }
+  .hdr__toggle::before { translate: -50% -4px; }
+  .hdr__toggle::after { translate: -50% 4px; }
+  .mm__close::before { translate: -50% 0; rotate: 45deg; }
+  .mm__close::after { translate: -50% 0; rotate: -45deg; }
+  .hdr__toggle:hover::before { translate: -50% -5px; }
+  .hdr__toggle:hover::after { translate: -50% 5px; }
+
+  @media (max-width: 1023px) {
+    .hdr__links, .hdr__cta { display: none; }
+    .hdr__panel { padding-right: 0; }
+  }
+  @media (min-width: 1024px) { .hdr__toggle { display: none; } }
+  @media (max-width: 420px) { .hdr__name { display: none; } }
+
+  /* ---------- Menu mobile ---------- */
+  .mm {
+    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; border: 0; padding: max(var(--s-4), env(safe-area-inset-top)) var(--gutter) max(var(--s-6), env(safe-area-inset-bottom));
+    background: var(--navy-950); color: var(--ivory); overflow: hidden auto;
+    display: none; flex-direction: column;
+    clip-path: inset(0 0 100% 0); transition: clip-path 320ms var(--ease-panel);
+  }
+  .mm[open] { display: flex; }
+  .mm.is-open { clip-path: inset(0 0 0 0); transition-duration: 600ms; }
+  .mm::backdrop { background: transparent; }
+  .mm__rings { position: absolute; inset: auto -40% -10% -40%; height: 70%; opacity: 0.35; pointer-events: none; }
+  .mm__top { position: relative; display: flex; align-items: center; height: 56px; padding-left: var(--s-4); }
+  .mm__links { position: relative; display: grid; gap: var(--s-2); margin-block: auto; padding-block: var(--s-7); }
+  .mm__links .ln { overflow: hidden; }
+  .mm__links a {
+    display: flex; align-items: baseline; gap: var(--s-4); padding-block: var(--s-2);
+    font: 500 clamp(2.25rem, 9vw, 3.25rem) / 1.1 var(--font-display); text-decoration: none;
+    translate: 0 105%; transition: translate 700ms var(--ease-rise), color var(--dur-fast);
+    transition-delay: calc(150ms + var(--i) * 60ms), 0ms;
+  }
+  .mm.is-open .mm__links a { translate: 0 0; }
+  .mm__links a[aria-current='page'] { color: var(--gold-light); font-style: italic; }
+  .mm__links a:hover { color: var(--gold-light); }
+  .mm__n { font: 400 var(--fs-label) / 1 var(--font-mono); color: var(--gold-light); min-width: 2ch; }
+  .mm__foot {
+    position: relative; display: grid; gap: var(--s-3); padding-top: var(--s-5); border-top: 1px solid rgb(250 247 241 / 0.15);
+    font: 400 var(--fs-label) / 1.4 var(--font-mono); letter-spacing: var(--tracking-mono); text-transform: uppercase;
+    opacity: 0; transition: opacity 500ms var(--ease-settle) 450ms;
+  }
+  .mm.is-open .mm__foot { opacity: 1; }
+  .mm__foot a { text-decoration: none; color: rgb(250 247 241 / 0.85); padding-block: var(--s-2); }
+  .mm__foot p { color: rgb(250 247 241 / 0.6); }
+  .mm__wa { display: inline-flex; align-items: center; gap: var(--s-3); color: var(--ivory) !important; }
+
+  :global(html.menu-open) { overflow: hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mm, .mm__links a, .mm__foot { transition: none !important; }
+    .mm__links a { translate: 0 0; }
+    .mm__foot { opacity: 1; }
+  }
+</style>

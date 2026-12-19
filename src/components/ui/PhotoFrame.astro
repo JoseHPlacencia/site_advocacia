@@ -1,0 +1,55 @@
+---
+/*
+ * Moldura de foto com cantos dourados (assinatura visual).
+ * Sem `src`: mostra espaço reservado com monograma — nunca foto de banco de pessoa real.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { site } from '@/content/site';
+interface Props { src?: ImageMetadata; alt?: string; ratio?: string; caption?: string; tone?: 'slate' | 'sand'; priority?: boolean }
+const { src, alt = '', ratio = '4 / 5', caption, tone = 'slate', priority = false } = Astro.props;
+---
+
+<figure class:list={['frame', `frame--${tone}`]} style={`--ratio: ${ratio}`} data-reveal="wipe">
+  <div class="frame__box">
+  <div class="frame__media">
+    {src ? (
+      <Image src={src} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 40vw, 90vw" loading={priority ? 'eager' : 'lazy'} />
+    ) : (
+      <div class="frame__ph" role="img" aria-label="Espaço reservado para foto profissional">
+        <span aria-hidden="true">{site.monograma}</span>
+        <small aria-hidden="true">Foto profissional</small>
+      </div>
+    )}
+  </div>
+  <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+  <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+  </div>
+  {caption && <figcaption class="label">{caption}</figcaption>}
+</figure>
+
+<style>
+  .frame { margin: 0; }
+  .frame__box { position: relative; padding: 14px; }
+  .frame__media { aspect-ratio: var(--ratio); overflow: hidden; background: var(--slate); }
+  .frame__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .frame--sand .frame__media { background: var(--sand); }
+  .frame__ph {
+    height: 100%; display: grid; place-items: center; position: relative;
+    background: radial-gradient(70% 60% at 50% 40%, #4a6676, var(--slate) 70%);
+  }
+  .frame--sand .frame__ph { background: radial-gradient(70% 60% at 50% 40%, #f6f0e6, var(--sand) 70%); }
+  .frame__ph span { font: 500 clamp(5rem, 14vw, 9rem) / 1 var(--font-display); color: rgb(250 247 241 / 0.14); }
+  .frame--sand .frame__ph span { color: rgb(14 26 43 / 0.1); }
+  .frame__ph small {
+    position: absolute; bottom: var(--s-5); font: 400 0.6875rem/1 var(--font-mono);
+    letter-spacing: 0.12em; text-transform: uppercase; color: rgb(250 247 241 / 0.7);
+  }
+  .frame--sand .frame__ph small { color: var(--muted); }
+  .corner { position: absolute; width: 28px; height: 28px; border: 0 solid var(--gold); }
+  .tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+  .tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+  .bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+  .br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+  figcaption { margin-top: var(--s-3); padding-left: 14px; }
+</style>

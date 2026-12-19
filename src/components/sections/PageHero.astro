@@ -1,0 +1,49 @@
+---
+/*
+ * "Mini-palco" do topo das páginas internas — mesma linguagem do HeroStage:
+ * fundo slate, arcos da referência (escala cover), título serifado central, textos de canto em mono.
+ */
+import Rings from '@/components/decor/Rings.astro';
+interface Props { numero: string; titulo: string; tituloItalico?: string; cantoEsq?: string[]; cantoDir?: string[] }
+const { numero, titulo, tituloItalico, cantoEsq = [], cantoDir = [] } = Astro.props;
+---
+
+<section class="ph">
+  <div class="ph__scene" aria-hidden="true"><Rings /></div>
+  <div class="ph__content">
+    <p class="label ph__label" data-reveal>{numero}</p>
+    <h1 class="ph__title" data-reveal="rise">
+      <span class="ln"><span>{titulo}</span></span>
+      {tituloItalico && <span class="ln"><span><em>{tituloItalico}</em></span></span>}
+    </h1>
+  </div>
+  {cantoEsq.length > 0 && (
+    <p class="ph__corner ph__corner--l" data-reveal="rise" style="--d: 300ms">{cantoEsq.map((l) => <span class="ln"><span>{l}</span></span>)}</p>
+  )}
+  {cantoDir.length > 0 && (
+    <p class="ph__corner ph__corner--r" data-reveal="rise" style="--d: 360ms">{cantoDir.map((l) => <span class="ln"><span>{l}</span></span>)}</p>
+  )}
+</section>
+
+<style>
+  .ph {
+    --sc: max(calc(100vw / 1280), calc(clamp(420px, 58dvh, 620px) / 800));
+    position: relative; overflow: hidden; isolation: isolate;
+    height: clamp(420px, 58dvh, 620px); /* usar com <BaseLayout overlayHeader> */
+    padding-top: calc(54px + var(--s-5));
+    background: radial-gradient(80% 90% at 50% 40%, #44606f, var(--slate) 60%, #2f4553); color: var(--ivory);
+    display: grid; place-items: center;
+  }
+  .ph__scene { position: absolute; left: 50%; top: 50%; width: calc(1280 * var(--sc)); height: calc(800 * var(--sc)); translate: -50% -42%; z-index: -1; opacity: 0.8; }
+  .ph__content { text-align: center; display: grid; gap: var(--s-4); padding-inline: var(--gutter); }
+  .ph__label { color: var(--gold-light); }
+  .ph__title { color: var(--ivory); font-size: clamp(2.5rem, 1.6rem + 4vw, 4.75rem); }
+  .ph__title em { color: var(--gold-light); }
+  .ph__corner {
+    position: absolute; bottom: var(--s-6); font: 400 var(--fs-label) / 1.35 var(--font-mono);
+    letter-spacing: var(--tracking-mono); text-transform: uppercase; color: rgb(250 247 241 / 0.85);
+  }
+  .ph__corner--l { left: var(--gutter); }
+  .ph__corner--r { right: var(--gutter); text-align: right; }
+  @media (max-width: 560px) { .ph__corner { bottom: var(--s-5); font-size: 0.6875rem; } }
+</style>

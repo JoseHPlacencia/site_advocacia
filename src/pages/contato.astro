@@ -1,0 +1,13 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageStub from '@/components/ui/PageStub.astro';
+import { site } from '@/content/site';
+import { whatsappUrl } from '@/lib/whatsapp';
+---
+
+<BaseLayout title="Contato" description="Formas de contato, horários de atendimento e endereço.">
+  <PageStub numero="05" titulo="Contato" fase="Fase 8">
+    <p><a href={whatsappUrl()} target="_blank" rel="noopener">WhatsApp {site.contato.whatsappExibicao}</a></p>
+    <p><a href={`mailto:${site.contato.email}`}>{site.contato.email}</a></p>
+  </PageStub>
+</BaseLayout>

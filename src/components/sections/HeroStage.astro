@@ -1,0 +1,175 @@
+---
+/*
+ * Hero em "palco" de tela cheia, adaptado da referência visual:
+ * artboard 1280×800 com escala cover (--sc) para cena/arcos/título
+ * e escala contain (--u) para os textos de canto e botões.
+ *
+ * Entrada (Web Animations API, mesma linha do tempo da referência):
+ * arcos se desenham do meio para fora · letras do nome sobem · linhas de canto sobem ·
+ * botões abrem da esquerda · rótulos aparecem. Roda uma vez; sem movimento reduzido.
+ */
+import Rings from '@/components/decor/Rings.astro';
+import { site, oabTexto } from '@/content/site';
+import { home } from '@/content/paginas';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+const t = home.hero;
+const cidade = site.endereco ? `${site.endereco.cidade} / ${site.endereco.uf}` : 'Atendimento online';
+const letras = [...site.nomeExibicao];
+const linhas = (l: string[]) => l.map((s) => ({ s }));
+---
+
+<section class="stage" aria-labelledby="hero-nome" data-hide-wa data-hero>
+  <script is:inline>
+    (function (r) {
+      try {
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof r.animate === 'function') {
+          r.classList.add('hero-intro');
+          window.__heroFailsafe = setTimeout(function () { r.classList.remove('hero-intro'); }, 4000);
+        }
+      } catch (e) {}
+    })(document.documentElement);
+  </script>
+
+  <div class="scene">
+    <div class="portrait" role="img" aria-label="Espaço reservado para a foto profissional">
+      <span class="ghost" aria-hidden="true">{site.monograma}</span>
+      <span class="caption" aria-hidden="true">Foto profissional</span>
+    </div>
+    <Rings />
+    <h1 class="title" id="hero-nome" aria-label={site.nomeExibicao}>
+      {letras.map((c) => <span aria-hidden="true">{c === ' ' ? ' ' : c}</span>)}
+    </h1>
+  </div>
+
+  <div class="ui">
+    <p class="copy copy--tl">
+      {[...t.cantoSupEsq, oabTexto].map((l) => <span class="ln"><span>{l}</span></span>)}
+    </p>
+    <p class="copy copy--tr">{linhas(t.cantoSupDir).map(({ s }) => <span class="ln"><span>{s}</span></span>)}</p>
+    <div class="ctas">
+      <a class="btn" href="/areas-de-atuacao"><span class="lbl">{t.ctaAreas}</span></a>
+      <a class="btn" href={whatsappUrl()} target="_blank" rel="noopener">
+        <span class="lbl">{t.ctaWhatsapp}</span><span class="sr-only"> (abre em nova aba)</span>
+      </a>
+    </div>
+    <p class="copy copy--bl">{linhas(t.cantoInfEsq).map(({ s }) => <span class="ln"><span>{s}</span></span>)}</p>
+    <p class="copy copy--br">
+      <span class="ln"><span>{cidade}</span></span><span class="ln"><span>Com hora marcada</span></span>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { RINGS_DELAYS } from '@/components/decor/rings-paths';
+
+  const root = document.documentElement;
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+
+  if (hero && root.classList.contains('hero-intro')) {
+    const RISE = 'cubic-bezier(.16,1,.3,1)';
+    const DRAW = 'cubic-bezier(.62,.04,.22,1)';
+    const PANEL = 'cubic-bezier(.77,0,.18,1)';
+    const SOFT = 'cubic-bezier(.25,1,.5,1)';
+    const S = matchMedia('(max-width: 560px)').matches ? 0.8 : 1;
+    const anims: Animation[] = [];
+    const $ = (s: string) => Array.from(hero.querySelectorAll<HTMLElement>(s));
+    const add = (el: Element, kf: Keyframe[], o: KeyframeAnimationOptions) => anims.push(el.animate(kf, { ...o, fill: 'both' }));
+
+    const play = () => {
+      Array.from(hero.querySelectorAll<SVGPathElement>('.rings path')).forEach((p, i) => {
+        const L = p.getTotalLength();
+        add(p, [
+          { strokeDasharray: `0px ${L}px`, strokeDashoffset: `${-L / 2}px` },
+          { strokeDasharray: `${L}px ${L}px`, strokeDashoffset: '0px' },
+        ], { duration: i > 5 ? 1350 : 1150, delay: RINGS_DELAYS[i] * (i > 5 ? 1 : S), easing: DRAW });
+      });
+      $('.title span').forEach((s, i) => add(s, [{ translate: '0 105%' }, { translate: '0 0' }], { duration: 1000, delay: 200 + i * 38 * S, easing: RISE }));
+      const lines = (sel: string, start: number) =>
+        $(`${sel} .ln > span`).forEach((s, i) => add(s, [{ translate: '0 105%' }, { translate: '0 0' }], { duration: 800, delay: start + i * 70 * S, easing: RISE }));
+      lines('.copy--tl', 700);
+      lines('.copy--tr', 760);
+      $('.btn').forEach((b, i) => add(b, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: 750, delay: 950 + i * 90 * S, easing: PANEL }));
+      $('.lbl').forEach((l, i) => add(l, [{ opacity: 0, translate: '0 .45em' }, { opacity: 1, translate: '0 0' }], { duration: 550, delay: 1200 + i * 90 * S, easing: SOFT }));
+      lines('.copy--bl', 1100);
+      lines('.copy--br', 1160);
+
+      clearTimeout((window as any).__heroFailsafe);
+      Promise.all(anims.map((a) => a.finished)).then(() => {
+        root.classList.remove('hero-intro');
+        anims.forEach((a) => a.cancel());
+      });
+    };
+
+    let started = false;
+    const go = () => { if (!started) { started = true; requestAnimationFrame(play); } };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(go, go);
+    setTimeout(go, 1200);
+  }
+</script>
+
+<style>
+  .stage {
+    --sc: max(calc(100vw / 1280), calc(100dvh / 800));
+    --u: clamp(0.72px, min(calc(100vw / 1280), calc(100dvh / 800)), 3px);
+    position: relative; height: 100dvh; min-height: 560px; overflow: hidden;
+    background: var(--slate); color: var(--ivory);
+  }
+  .scene { position: absolute; left: 50%; top: 50%; width: calc(1280 * var(--sc)); height: calc(800 * var(--sc)); transform: translate(-50%, -50%); }
+  .portrait {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: radial-gradient(60% 70% at 50% 45%, #4a6676 0%, var(--slate) 55%, #2c4250 100%);
+  }
+  .ghost { font: 500 calc(420 * var(--sc)) / 1 var(--font-display); color: rgb(250 247 241 / 0.05); user-select: none; }
+  .caption {
+    position: absolute; top: calc(640 * var(--sc)); font: 400 calc(11 * var(--sc)) / 1 var(--font-mono);
+    letter-spacing: 0.12em; text-transform: uppercase; color: rgb(250 247 241 / 0.45);
+  }
+  .title {
+    position: absolute; left: 0; width: calc(1270 * var(--sc)); top: calc(372 * var(--sc));
+    font: 500 min(calc(58 * var(--sc)), 10vw) / 1 var(--font-display); letter-spacing: -0.01em;
+    color: var(--ivory); text-align: center; white-space: nowrap;
+  }
+  .title span { display: inline-block; }
+  .ui { position: absolute; inset: 0; }
+  .copy {
+    position: absolute; font: 400 calc(14 * var(--u)) / calc(17.5 * var(--u)) var(--font-mono);
+    letter-spacing: var(--tracking-mono); text-transform: uppercase; white-space: nowrap;
+  }
+  .copy--tl { left: calc(34.5 * var(--u)); top: calc(120 * var(--u)); }
+  .copy--tr { right: calc(45 * var(--u)); top: calc(120 * var(--u)); text-align: right; }
+  .copy--bl { left: calc(34.5 * var(--u)); bottom: calc(39.5 * var(--u)); }
+  .copy--br { right: calc(45 * var(--u)); bottom: calc(39.5 * var(--u)); text-align: right; }
+  .ctas { position: absolute; left: calc(35 * var(--u)); bottom: calc(98 * var(--u)); display: flex; flex-direction: column; gap: calc(9 * var(--u)); }
+  .btn {
+    display: flex; align-items: center; justify-content: center;
+    min-width: calc(172 * var(--u)); min-height: max(44px, calc(45 * var(--u))); padding-inline: calc(16 * var(--u));
+    background: var(--navy-950); color: var(--ivory); text-decoration: none;
+    font: 400 calc(14 * var(--u)) / 1 var(--font-mono); letter-spacing: var(--tracking-mono); text-transform: uppercase;
+    transition: background var(--dur-fast), color var(--dur-fast);
+  }
+  .lbl { padding-top: calc(1 * var(--u)); }
+  .btn:hover { background: var(--ivory); color: var(--navy-950); }
+  .stage :focus-visible { outline-color: var(--ivory); }
+
+  /* Estados iniciais — só existem enquanto html.hero-intro está presente */
+  :global(.hero-intro) .stage :global(.rings path) { stroke-dasharray: 0 100000; }
+  :global(.hero-intro) .title, :global(.hero-intro) .stage .ln { overflow: hidden; }
+  :global(.hero-intro) .title span, :global(.hero-intro) .stage .ln > span { translate: 0 105%; }
+  :global(.hero-intro) .btn { clip-path: inset(0 100% 0 0); }
+  :global(.hero-intro) .lbl { opacity: 0; }
+
+  @media (orientation: portrait) and (min-width: 561px) {
+    .stage { --u: clamp(0.72px, calc(100vw / 860), 1.6px); }
+  }
+  @media (max-width: 560px) {
+    .stage { --u: clamp(0.72px, calc(100vw / 470), 1px); }
+    .caption { display: none; }
+    .copy--tl { left: calc(20 * var(--u)); top: calc(110 * var(--u)); }
+    .copy--tr { right: calc(20 * var(--u)); top: calc(110 * var(--u)); }
+    .copy--bl { left: calc(20 * var(--u)); bottom: calc(24 * var(--u)); }
+    .copy--br { right: calc(20 * var(--u)); bottom: calc(24 * var(--u)); }
+    .ctas { left: calc(20 * var(--u)); bottom: calc(76 * var(--u)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>

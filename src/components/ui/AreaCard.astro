@@ -1,0 +1,56 @@
+---
+/* Card de área de atuação: número, ícone, nome, resumo, assuntos. Fio superior cresce no hover. */
+import Icon from './Icon.astro';
+import TextLink from './TextLink.astro';
+import type { Area } from '@/content/schema';
+interface Props { area: Area; index: number; detalhado?: boolean; href?: string }
+const { area, index, detalhado = false, href } = Astro.props;
+const n = String(index + 1).padStart(2, '0');
+---
+
+<article class="card" id={detalhado ? area.slug : undefined} data-reveal style={`--d: ${(index % 3) * 90}ms`}>
+  <div class="card__top">
+    <span class="label">{n}</span>
+    <Icon name={area.icone} size={28} class="card__icon" />
+  </div>
+  <h3 class="card__title">{area.nome}</h3>
+  <p class="card__text">{area.resumo}</p>
+  {detalhado && (
+    <div class="card__lists">
+      <div>
+        <p class="label">Assuntos</p>
+        <ul role="list">{area.assuntos.map((a) => <li>{a}</li>)}</ul>
+      </div>
+      <div>
+        <p class="label">Demandas atendidas</p>
+        <ul role="list">{area.demandas.map((d) => <li>{d}</li>)}</ul>
+      </div>
+    </div>
+  )}
+  {href && <TextLink href={href} class="card__link">Saiba mais<span class="sr-only"> sobre {area.nome}</span></TextLink>}
+</article>
+
+<style>
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: var(--s-4);
+    padding: var(--s-6) var(--s-5) var(--s-5); background: var(--ivory); border: 1px solid var(--line);
+    transition: border-color var(--dur-base), background var(--dur-base);
+  }
+  .card::before {
+    content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: var(--gold);
+    scale: 0 1; transform-origin: left; transition: scale 500ms var(--ease-panel);
+  }
+  .card:hover::before, .card:focus-within::before { scale: 1 1; }
+  .card:hover { border-color: rgb(14 26 43 / 0.22); }
+  .card__top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card :global(.card__icon) { color: var(--navy-700); transition: color var(--dur-base); }
+  .card:hover :global(.card__icon) { color: var(--gold-text); }
+  .card__title { font-size: var(--fs-h4); }
+  .card__text { color: var(--muted); }
+  .card__lists { display: grid; gap: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .card__lists ul { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
+  .card__lists li { position: relative; padding-left: var(--s-5); font-size: var(--fs-sm); }
+  .card__lists li::before { content: ''; position: absolute; left: 0; top: 0.8em; width: 10px; height: 1px; background: var(--gold); }
+  .card :global(.card__link) { margin-top: auto; align-self: flex-start; }
+  @media (min-width: 700px) { .card__lists { grid-template-columns: 1fr 1fr; } }
+</style>

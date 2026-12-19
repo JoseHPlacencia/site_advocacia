@@ -1,0 +1,52 @@
+---
+/*
+ * Botão-painel retangular (linguagem da referência).
+ * variant: solid (navy) · outline (contorno navy) · light (marfim, para fundos escuros) · ghost-light (contorno marfim)
+ * Hover: o preenchimento desliza da esquerda e as cores se invertem.
+ */
+import Icon from './Icon.astro';
+interface Props {
+  href?: string;
+  variant?: 'solid' | 'outline' | 'light' | 'ghost-light';
+  icon?: string;
+  external?: boolean;
+  type?: 'button' | 'submit';
+  class?: string;
+  [key: string]: unknown;
+}
+const { href, variant = 'solid', icon, external = false, type = 'button', class: cls, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const linkAttrs = href ? { href, ...(external ? { target: '_blank', rel: 'noopener' } : {}) } : { type };
+---
+
+<Tag class:list={['btn', `btn--${variant}`, cls]} {...linkAttrs} {...rest}>
+  <span class="btn__label"><slot /></span>
+  {icon && <Icon name={icon} size={16} strokeWidth={1.5} class="btn__icon" />}
+  {external && <span class="sr-only">(abre em nova aba)</span>}
+</Tag>
+
+<style>
+  .btn {
+    --bg: var(--navy-950); --fg: var(--ivory); --bg-h: var(--ivory); --fg-h: var(--navy-950); --bd: var(--navy-950);
+    position: relative; isolation: isolate; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s-3);
+    min-height: 48px; padding: 0 var(--s-5); padding-top: 1px;
+    background: var(--bg); color: var(--fg); border: 1px solid var(--bd); border-radius: 0;
+    font: 400 var(--fs-label) / 1 var(--font-mono); letter-spacing: var(--tracking-mono); text-transform: uppercase;
+    text-decoration: none; white-space: nowrap; cursor: pointer;
+    transition: color var(--dur-base) var(--ease-settle);
+  }
+  .btn::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bg-h);
+    scale: 0 1; transform-origin: left; transition: scale var(--dur-base) var(--ease-panel);
+  }
+  .btn:hover { color: var(--fg-h); }
+  .btn:hover::before { scale: 1 1; }
+  .btn :global(.btn__icon) { transition: translate var(--dur-base) var(--ease-settle); }
+  .btn:hover :global(.btn__icon) { translate: 3px 0; }
+  .btn--outline { --bg: transparent; --fg: var(--navy-950); --bg-h: var(--navy-950); --fg-h: var(--ivory); }
+  .btn--light { --bg: var(--ivory); --fg: var(--navy-950); --bd: var(--ivory); --bg-h: var(--gold-light); --fg-h: var(--navy-950); }
+  .btn--ghost-light { --bg: transparent; --fg: var(--ivory); --bd: rgb(250 247 241 / 0.5); --bg-h: var(--ivory); --fg-h: var(--navy-950); }
+  .btn:disabled, .btn[aria-disabled='true'] { opacity: 0.5; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .btn::before { transition: none; } }
+</style>

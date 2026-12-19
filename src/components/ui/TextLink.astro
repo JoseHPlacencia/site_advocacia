@@ -1,0 +1,27 @@
+---
+/* Link de texto com sublinhado que se desenha e seta. */
+import Icon from './Icon.astro';
+interface Props { href: string; external?: boolean; arrow?: boolean; class?: string }
+const { href, external = false, arrow = true, class: cls } = Astro.props;
+---
+
+<a class:list={['tlink', cls]} href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
+  <span class="tlink__text"><slot /></span>
+  {arrow && <Icon name={external ? 'arrow-up-right' : 'arrow-right'} size={15} strokeWidth={1.5} class="tlink__arrow" />}
+  {external && <span class="sr-only">(abre em nova aba)</span>}
+</a>
+
+<style>
+  .tlink {
+    display: inline-flex; align-items: center; gap: var(--s-2); padding-block: var(--s-2);
+    font: 400 var(--fs-label) / 1.2 var(--font-mono); letter-spacing: var(--tracking-mono); text-transform: uppercase;
+    text-decoration: none; color: currentColor;
+  }
+  .tlink__text {
+    background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+    padding-bottom: 3px; transition: background-size var(--dur-base) var(--ease-panel);
+  }
+  .tlink:hover .tlink__text { background-size: 0% 1px; background-position: right bottom; }
+  .tlink :global(.tlink__arrow) { transition: translate var(--dur-base) var(--ease-settle); }
+  .tlink:hover :global(.tlink__arrow) { translate: 3px 0; }
+</style>

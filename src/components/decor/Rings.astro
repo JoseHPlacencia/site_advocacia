@@ -1,0 +1,12 @@
+---
+import { RINGS_PATHS, RINGS_VIEWBOX } from './rings-paths';
+---
+
+<svg class="rings" viewBox={RINGS_VIEWBOX} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  {RINGS_PATHS.map((d) => <path d={d} />)}
+</svg>
+
+<style>
+  .rings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .rings path { fill: none; stroke: var(--ring); stroke-width: 1; stroke-linecap: butt; vector-effect: non-scaling-stroke; }
+</style>

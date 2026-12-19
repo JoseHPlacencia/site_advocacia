@@ -1,0 +1,65 @@
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/cormorant-garamond/500-italic.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/roboto-mono/400.css';
+@import './tokens.css';
+@import './reset.css';
+@import './motion.css';
+
+html { background: var(--ivory); color: var(--ink); scroll-behavior: smooth; }
+body {
+  font: 400 var(--fs-body) / var(--lh-body) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.08; letter-spacing: -0.01em; color: var(--navy-900); }
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+h4 { font: 600 var(--fs-h4) / 1.25 var(--font-display); }
+em { font-style: italic; }
+
+.container { width: min(100% - 2 * var(--gutter), var(--max-w)); margin-inline: auto; }
+.section { padding-block: var(--section-y); }
+.surface-sand { background: var(--sand); }
+.surface-navy { background: var(--navy-900); color: var(--ivory); }
+.surface-navy :is(h1, h2, h3, h4) { color: var(--ivory); }
+
+/* Rótulo mono em caixa-alta — assinatura herdada da referência */
+.label {
+  font: 400 var(--fs-label) / 1.35 var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.surface-navy .label { color: var(--gold-light); }
+
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.surface-navy :focus-visible { outline-color: var(--ivory); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.skip-link {
+  position: absolute; left: var(--s-4); top: -100px; z-index: 100;
+  background: var(--navy-950); color: var(--ivory); padding: var(--s-3) var(--s-4);
+}
+.skip-link:focus { top: var(--s-4); }
+
+/* Selo de conteúdo fictício — só aparece em desenvolvimento */
+.ficticio { outline: 1px dashed rgb(184 149 90 / 0.7); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Transições entre páginas (View Transitions nativas, sem JS).
+   O header fica parado; o conteúdo faz um cross-fade curto. */
+@view-transition { navigation: auto; }
+.hdr__panel { view-transition-name: header; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; animation-timing-function: var(--ease-settle); }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

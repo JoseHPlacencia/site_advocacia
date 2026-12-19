@@ -1,0 +1,26 @@
+---
+/*
+ * Cabeçalho de seção: rótulo mono numerado + título serifado (linhas sobem por máscara) + introdução.
+ * `linhas`: o título quebrado em linhas; use *texto* para itálico de ênfase.
+ */
+interface Props { numero?: string; rotulo: string; linhas: string[]; intro?: string; align?: 'left' | 'center'; as?: 'h1' | 'h2' }
+const { numero, rotulo, linhas, intro, align = 'left', as: H = 'h2' } = Astro.props;
+const html = (l: string) => l.replace(/\*(.+?)\*/g, '<em>$1</em>');
+---
+
+<header class:list={['sh', `sh--${align}`]}>
+  <p class="label sh__label" data-reveal>{numero && <span>{numero} — </span>}{rotulo}</p>
+  <H class="sh__title" data-reveal="rise">
+    {linhas.map((l) => <span class="ln"><span set:html={html(l)} /></span>)}
+  </H>
+  {intro && <p class="sh__intro" data-reveal style="--d: 200ms">{intro}</p>}
+</header>
+
+<style>
+  .sh { display: grid; gap: var(--s-5); max-width: 760px; }
+  .sh--center { margin-inline: auto; text-align: center; justify-items: center; }
+  .sh__title :global(em) { font-style: italic; color: var(--gold-text); }
+  :global(.surface-navy) .sh__title :global(em), :global(.on-dark) .sh__title :global(em) { color: var(--gold-light); }
+  .sh__intro { font-size: var(--fs-lead); color: var(--muted); max-width: 60ch; }
+  :global(.surface-navy) .sh__intro { color: rgb(250 247 241 / 0.78); }
+</style>

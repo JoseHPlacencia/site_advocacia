@@ -1,0 +1,31 @@
+---
+/* Chamada institucional para contato — faixa navy com arcos (linguagem do hero). */
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Button from '@/components/ui/Button.astro';
+import Rings from '@/components/decor/Rings.astro';
+import { whatsappUrl } from '@/lib/whatsapp';
+import { home } from '@/content/paginas';
+interface Props { numero?: string }
+const { numero = '03' } = Astro.props;
+const t = home.cta;
+---
+
+<section class="cta surface-navy" aria-label={t.rotulo}>
+  <div class="cta__rings" aria-hidden="true"><Rings /></div>
+  <div class="container cta__inner">
+    <SectionHeading numero={numero} rotulo={t.rotulo} linhas={t.linhas} align="center" />
+    <p class="cta__text" data-reveal style="--d: 150ms">{t.texto}</p>
+    <div class="cta__btns" data-reveal style="--d: 250ms">
+      <Button href={whatsappUrl()} external variant="light" icon="message-circle">{t.botaoWhatsapp}</Button>
+      <Button href="/contato" variant="ghost-light" icon="arrow-right">{t.botaoContato}</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { position: relative; overflow: hidden; isolation: isolate; padding-block: clamp(96px, 14vw, 180px); }
+  .cta__rings { position: absolute; z-index: -1; left: 50%; top: 50%; width: max(1280px, 110vw); aspect-ratio: 16 / 10; translate: -50% -50%; opacity: 0.45; }
+  .cta__inner { display: grid; justify-items: center; gap: var(--s-6); text-align: center; }
+  .cta__text { max-width: 52ch; color: rgb(250 247 241 / 0.8); font-size: var(--fs-lead); }
+  .cta__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-4); }
+</style>

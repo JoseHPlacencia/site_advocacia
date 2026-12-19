@@ -1,0 +1,21 @@
+---
+/* Mensagem de status (sucesso/erro/info) — usada pelo formulário. */
+import Icon from './Icon.astro';
+interface Props { tone?: 'success' | 'error' | 'info'; title: string }
+const { tone = 'info', title } = Astro.props;
+const icon = tone === 'success' ? 'check' : 'info';
+---
+
+<div class:list={['notice', `notice--${tone}`]} role={tone === 'error' ? 'alert' : 'status'}>
+  <Icon name={icon} size={20} strokeWidth={1.75} />
+  <div><p class="notice__title">{title}</p><p class="notice__text"><slot /></p></div>
+</div>
+
+<style>
+  .notice { display: flex; gap: var(--s-3); padding: var(--s-4) var(--s-5); border-left: 2px solid currentColor; background: #fff; }
+  .notice--success { color: var(--success); }
+  .notice--error { color: var(--error); }
+  .notice--info { color: var(--navy-700); }
+  .notice__title { font-weight: 600; }
+  .notice__text { color: var(--ink); font-size: var(--fs-sm); }
+</style>
