@@ -1,11 +1,135 @@
 ---
+/*
+ * Serviços — lista editorial (content/servicos.ts, só `ativo: true`),
+ * modalidades de atendimento (só as configuradas em site.contato.modalidades)
+ * e orientações sobre o primeiro contato. Sem promessas de resultado.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageStub from '@/components/ui/PageStub.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import ServiceItem from '@/components/ui/ServiceItem.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Button from '@/components/ui/Button.astro';
+import CtaBand from '@/components/sections/CtaBand.astro';
 import { servicos } from '@/content/servicos';
+import { site } from '@/content/site';
+import { servicosPagina as t } from '@/content/paginas';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+const modalidades = site.contato.modalidades.map((m) => ({
+  chave: m,
+  icone: m === 'presencial' ? 'map-pin' : 'video',
+  ...t.modalidades[m],
+}));
 ---
 
-<BaseLayout title="Serviços" description="Serviços jurídicos, modalidades de atendimento e orientações para o primeiro contato.">
-  <PageStub numero="04" titulo="Serviços" fase="Fase 7">
-    <ul>{servicos.map((s) => <li>{s.nome}</li>)}</ul>
-  </PageStub>
+<BaseLayout
+  title="Serviços"
+  description={`Serviços jurídicos: ${servicos.map((s) => s.nome.toLowerCase()).join(', ')}. Atendimento ${site.contato.modalidades.join(' e ')}.`}
+  overlayHeader
+>
+  <PageHero
+    numero="04 — Serviços"
+    titulo={t.hero.titulo}
+    tituloItalico={t.hero.tituloItalico}
+    cantoEsq={[`${servicos.length} serviços`]}
+    cantoDir={['Atendimento', site.contato.modalidades.join(' e ')]}
+  />
+
+  <!-- Lista de serviços -->
+  <section class="section">
+    <div class="container stack">
+      <div class="head">
+        <SectionHeading numero="01" rotulo={t.intro.rotulo} linhas={t.intro.linhas} />
+        <p class="head__text" data-reveal style="--d: 200ms">{t.intro.texto}</p>
+      </div>
+      <div class="services">
+        {servicos.map((s, i) => <ServiceItem servico={s} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Modalidades -->
+  <section class="section surface-sand">
+    <div class="container stack">
+      <SectionHeading numero="02" rotulo={t.modalidades.rotulo} linhas={t.modalidades.linhas} />
+      <div class="mods" data-count={modalidades.length}>
+        {modalidades.map((m, i) => (
+          <article class="mod" data-reveal style={`--d: ${i * 100}ms`}>
+            <Icon name={m.icone} size={30} class="mod__icon" />
+            <h3>{m.titulo}</h3>
+            <ul role="list">{m.itens.map((it) => <li>{it}</li>)}</ul>
+          </article>
+        ))}
+        <aside class="mod mod--info" data-reveal style={`--d: ${modalidades.length * 100}ms`}>
+          <Icon name="clock" size={30} class="mod__icon" />
+          <h3>Horários</h3>
+          <ul role="list">{site.contato.horarios.map((h) => <li>{h}</li>)}</ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Primeiro contato -->
+  <section class="section">
+    <div class="container stack">
+      <SectionHeading numero="03" rotulo={t.primeiroContato.rotulo} linhas={t.primeiroContato.linhas} />
+      <ol role="list" class="steps">
+        {t.primeiroContato.passos.map((p, i) => (
+          <li data-reveal style={`--d: ${i * 100}ms`}>
+            <span class="steps__n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="steps__line" aria-hidden="true"></span>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="note" data-reveal>
+        <Icon name="info" size={20} />
+        <p>{t.primeiroContato.aviso}</p>
+      </div>
+      <div class="actions" data-reveal>
+        <Button href={whatsappUrl()} external icon="message-circle">Enviar mensagem no WhatsApp</Button>
+        <Button href="/contato" variant="outline" icon="arrow-right">Usar o formulário</Button>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand numero="04" />
 </BaseLayout>
+
+<style>
+  .stack { display: grid; gap: var(--s-8); }
+  .head { display: grid; gap: var(--s-5); align-items: end; }
+  .head__text { color: var(--muted); font-size: var(--fs-lead); max-width: 48ch; }
+  .services { border-bottom: 1px solid var(--line); }
+
+  .mods { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .mod { display: grid; gap: var(--s-4); align-content: start; padding: var(--s-7) var(--s-6); background: var(--ivory); border: 1px solid var(--line); }
+  .mod :global(.mod__icon) { color: var(--gold-text); }
+  .mod h3 { font-size: var(--fs-h4); }
+  .mod ul { display: grid; gap: var(--s-2); }
+  .mod li { position: relative; padding-left: var(--s-5); font-size: var(--fs-sm); color: var(--ink); }
+  .mod li::before { content: ''; position: absolute; left: 0; top: 0.8em; width: 10px; height: 1px; background: var(--gold); }
+  .mod--info { background: var(--navy-900); color: var(--ivory); border-color: var(--navy-900); }
+  .mod--info h3 { color: var(--ivory); }
+  .mod--info li { color: rgb(250 247 241 / 0.85); }
+  .mod--info :global(.mod__icon) { color: var(--gold-light); }
+
+  .steps { display: grid; gap: var(--s-6); }
+  .steps li { position: relative; display: grid; gap: var(--s-3); align-content: start; }
+  .steps__n { font: 500 3rem / 1 var(--font-display); color: var(--gold-text); }
+  .steps__line { display: block; height: 1px; background: var(--gold); width: 100%; }
+  .steps h3 { font-size: var(--fs-h4); }
+  .steps p { color: var(--muted); font-size: var(--fs-sm); }
+  .note { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-4) var(--s-5); background: var(--sand); color: var(--navy-700); max-width: 820px; }
+  .note p { color: var(--ink); font-size: var(--fs-sm); }
+  .note :global(svg) { flex: none; margin-top: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-4); }
+
+  @media (min-width: 700px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) {
+    .head { grid-template-columns: 1fr 1fr; gap: var(--s-9); }
+    .steps { grid-template-columns: repeat(4, 1fr); gap: var(--s-5); }
+  }
+</style>

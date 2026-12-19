@@ -63,3 +63,6 @@ em { font-style: italic; }
 .hdr__panel { view-transition-name: header; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; animation-timing-function: var(--ease-settle); }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* Âncoras não ficam escondidas sob o header fixo */
+[id] { scroll-margin-top: 96px; }

@@ -51,3 +51,51 @@ export const sobrePagina = {
     linhas: ['Como o atendimento', '*acontece*'],
   },
 };
+
+export const areasPagina = {
+  hero: { titulo: 'Áreas de', tituloItalico: 'atuação' },
+  intro: {
+    rotulo: 'Visão geral',
+    linhas: ['Assuntos atendidos', 'em *cada área*'],
+    texto: 'Abaixo estão as áreas em que o atendimento é oferecido, com os principais assuntos e os tipos de demanda de cada uma. A lista é informativa e não esgota todas as situações possíveis.',
+    indice: 'Nesta página',
+  },
+  contatoArea: 'Falar sobre esta área',
+  mensagemArea: (area: string) => `Olá, vim pelo site e gostaria de uma orientação sobre ${area}.`,
+  naoEncontrou: {
+    titulo: 'Sua situação não está listada?',
+    texto: 'Entre em contato para verificar se a questão está dentro das áreas de atendimento ou, se for o caso, receber uma indicação de como buscar orientação adequada.',
+  },
+};
+
+export const servicosPagina = {
+  hero: { titulo: 'Serviços', tituloItalico: 'jurídicos' },
+  intro: {
+    rotulo: 'Como posso ajudar',
+    linhas: ['Serviços', 'e *atividades*'],
+    texto: 'Cada serviço é adaptado à situação apresentada. As atividades listadas descrevem, de forma geral, o que costuma fazer parte de cada um.',
+  },
+  modalidades: {
+    rotulo: 'Modalidades',
+    linhas: ['Presencial', 'ou *online*'],
+    presencial: {
+      titulo: 'Atendimento presencial',
+      itens: ['No escritório, com hora marcada', 'Ambiente reservado para a conversa', 'Possibilidade de levar documentos físicos'],
+    },
+    online: {
+      titulo: 'Atendimento online',
+      itens: ['Por videochamada, de qualquer cidade', 'Envio de documentos em formato digital', 'Mesmo cuidado e sigilo do presencial'],
+    },
+  },
+  primeiroContato: {
+    rotulo: 'Primeiro contato',
+    linhas: ['Como funciona', 'o *primeiro contato*'],
+    passos: [
+      { titulo: 'Mensagem inicial', texto: 'Envie uma mensagem pelo WhatsApp ou pelo formulário com um breve resumo da situação.' },
+      { titulo: 'Agendamento', texto: 'O retorno é feito para combinar data, horário e modalidade da conversa.' },
+      { titulo: 'Conversa inicial', texto: 'Momento para entender a situação em detalhes. Se possível, tenha em mãos os documentos relacionados.' },
+      { titulo: 'Orientação e proposta', texto: 'Você recebe uma explicação sobre os caminhos possíveis e, se houver continuidade, uma proposta de honorários por escrito.' },
+    ],
+    aviso: 'O envio de mensagens pelo site não estabelece, por si só, uma relação de representação jurídica. Evite enviar informações sensíveis antes do primeiro contato.',
+  },
+};

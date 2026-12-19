@@ -3,12 +3,12 @@
 import Icon from './Icon.astro';
 import TextLink from './TextLink.astro';
 import type { Area } from '@/content/schema';
-interface Props { area: Area; index: number; detalhado?: boolean; href?: string }
-const { area, index, detalhado = false, href } = Astro.props;
+interface Props { area: Area; index: number; detalhado?: boolean; href?: string; contato?: { href: string; label: string } }
+const { area, index, detalhado = false, href, contato } = Astro.props;
 const n = String(index + 1).padStart(2, '0');
 ---
 
-<article class="card" id={detalhado ? area.slug : undefined} data-reveal style={`--d: ${(index % 3) * 90}ms`}>
+<article class:list={['card', { 'card--detail': detalhado }]} id={detalhado ? area.slug : undefined} data-reveal style={`--d: ${(index % 3) * 90}ms`}>
   <div class="card__top">
     <span class="label">{n}</span>
     <Icon name={area.icone} size={28} class="card__icon" />
@@ -27,6 +27,7 @@ const n = String(index + 1).padStart(2, '0');
       </div>
     </div>
   )}
+  {contato && <TextLink href={contato.href} external class="card__link">{contato.label}<span class="sr-only">: {area.nome}</span></TextLink>}
   {href && <TextLink href={href} class="card__link">Saiba mais<span class="sr-only"> sobre {area.nome}</span></TextLink>}
 </article>
 
@@ -46,6 +47,8 @@ const n = String(index + 1).padStart(2, '0');
   .card :global(.card__icon) { color: var(--navy-700); transition: color var(--dur-base); }
   .card:hover :global(.card__icon) { color: var(--gold-text); }
   .card__title { font-size: var(--fs-h4); }
+  .card--detail { padding: var(--s-7) var(--s-6) var(--s-6); gap: var(--s-5); }
+  .card--detail .card__title { font-size: var(--fs-h3); }
   .card__text { color: var(--muted); }
   .card__lists { display: grid; gap: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line); }
   .card__lists ul { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
