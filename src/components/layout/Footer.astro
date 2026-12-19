@@ -3,6 +3,7 @@
  * Rodapé institucional: identificação + OAB, navegação, contato, redes e avisos legais.
  * Seções opcionais (endereço, redes) somem se não houver dados.
  */
+import { url } from '@/lib/url';
 import { site, oabTexto } from '@/content/site';
 import { nav } from '@/lib/nav';
 import { whatsappUrl } from '@/lib/whatsapp';
@@ -27,7 +28,7 @@ const modalidades = site.contato.modalidades.map((m) => (m === 'online' ? 'onlin
 
     <nav class="ft__col" aria-label="Rodapé" data-reveal style="--d: 80ms">
       <h2 class="label">Navegação</h2>
-      <ul role="list">{nav.map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
+      <ul role="list">{nav.map((i) => <li><a href={url(i.href)}>{i.label}</a></li>)}</ul>
     </nav>
 
     <div class="ft__col" data-reveal style="--d: 160ms">
@@ -67,7 +68,7 @@ const modalidades = site.contato.modalidades.map((m) => (m === 'online' ? 'onlin
   <div class="container ft__bottom">
     <p>© {ano} {site.nome} · {oabTexto}</p>
     <p class="ft__notice">Conteúdo de caráter exclusivamente informativo, em conformidade com o Código de Ética e Disciplina da OAB e o Provimento nº 205/2021 do CFOAB.</p>
-    <a href="/politica-de-privacidade">Política de privacidade</a>
+    <a href={url('/politica-de-privacidade')}>Política de privacidade</a>
   </div>
 </footer>
 

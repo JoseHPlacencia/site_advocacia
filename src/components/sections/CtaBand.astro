@@ -1,5 +1,6 @@
 ---
 /* Chamada institucional para contato — faixa navy com arcos (linguagem do hero). */
+import { url } from '@/lib/url';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
 import Button from '@/components/ui/Button.astro';
 import Rings from '@/components/decor/Rings.astro';
@@ -17,7 +18,7 @@ const t = home.cta;
     <p class="cta__text" data-reveal style="--d: 150ms">{t.texto}</p>
     <div class="cta__btns" data-reveal style="--d: 250ms">
       <Button href={whatsappUrl()} external variant="light" icon="message-circle">{t.botaoWhatsapp}</Button>
-      <Button href="/contato" variant="ghost-light" icon="arrow-right">{t.botaoContato}</Button>
+      <Button href={url('/contato')} variant="ghost-light" icon="arrow-right">{t.botaoContato}</Button>
     </div>
   </div>
 </section>

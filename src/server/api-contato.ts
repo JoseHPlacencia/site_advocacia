@@ -11,6 +11,7 @@ import type { APIRoute } from 'astro';
 import { getSecret } from 'astro:env/server';
 import { normalizar, validar, LIMITES, formatarTelefone, type Erros } from '@/lib/contato';
 import { site } from '@/content/site';
+import { url } from '@/lib/url';
 
 export const prerender = false;
 
@@ -41,7 +42,7 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   const responder = (status: number, payload: { ok: boolean; message: string; errors?: Erros; simulado?: boolean }) =>
     querJson
       ? new Response(JSON.stringify(payload), { status, headers: { 'content-type': 'application/json; charset=utf-8' } })
-      : redirect(`/contato#${payload.ok ? 'envio-ok' : 'envio-erro'}`, 303);
+      : redirect(url(`/contato#${payload.ok ? "envio-ok" : "envio-erro"}`), 303);
 
   let form: FormData;
   try {
@@ -52,7 +53,7 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   const bruto = Object.fromEntries(form.entries());
 
   // 1. Honeypot: campo invisível para pessoas. Se preenchido, finge sucesso para não ensinar o robô.
-  if (typeof bruto.website === 'string' && bruto.website.trim() !== '') {
+  if (typeof bruto._gotcha === 'string' && bruto._gotcha.trim() !== '') {
     return responder(200, { ok: true, message: 'Mensagem enviada.' });
   }
   // 2. Tempo mínimo entre abrir a página e enviar

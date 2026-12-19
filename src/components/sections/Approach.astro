@@ -1,5 +1,6 @@
 ---
 /* Abordagem e atendimento: filosofia em destaque, 3 pilares e modalidades (presencial/online). */
+import { url } from '@/lib/url';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
 import PhotoFrame from '@/components/ui/PhotoFrame.astro';
 import TextLink from '@/components/ui/TextLink.astro';
@@ -41,7 +42,7 @@ const icones = { presencial: 'map-pin', online: 'video' } as const;
           ))}
         </ul>
       </div>
-      {mostrarLink && <TextLink href="/sobre">{t.link}</TextLink>}
+      {mostrarLink && <TextLink href={url('/sobre')}>{t.link}</TextLink>}
       </div>
     </div>
   </div>

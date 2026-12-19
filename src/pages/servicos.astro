@@ -4,6 +4,7 @@
  * modalidades de atendimento (só as configuradas em site.contato.modalidades)
  * e orientações sobre o primeiro contato. Sem promessas de resultado.
  */
+import { url } from '@/lib/url';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
@@ -90,7 +91,7 @@ const modalidades = site.contato.modalidades.map((m) => ({
       </div>
       <div class="actions" data-reveal>
         <Button href={whatsappUrl()} external icon="message-circle">Enviar mensagem no WhatsApp</Button>
-        <Button href="/contato" variant="outline" icon="arrow-right">Usar o formulário</Button>
+        <Button href={url('/contato')} variant="outline" icon="arrow-right">Usar o formulário</Button>
       </div>
     </div>
   </section>

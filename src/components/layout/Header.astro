@@ -6,26 +6,27 @@
  * - Rolagem: some ao descer e volta ao subir; ganha sombra fina quando não está no topo.
  * - Primeira visita da sessão: o painel abre do centro (clip-path), como na referência.
  */
+import { url, rota } from '@/lib/url';
 import { nav } from '@/lib/nav';
 import { site, oabTexto } from '@/content/site';
 import { whatsappUrl } from '@/lib/whatsapp';
 import Icon from '@/components/ui/Icon.astro';
 import Rings from '@/components/decor/Rings.astro';
 
-const atual = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const atual = rota(Astro.url.pathname);
 const isAtual = (href: string) => (href === '/' ? atual === '/' : atual.startsWith(href));
 ---
 
 <header class="hdr" data-hdr>
   <nav class="hdr__panel" aria-label="Principal">
-    <a class="hdr__brand" href="/" aria-label={`${site.nomeExibicao}, página inicial`}>
+    <a class="hdr__brand" href={url('/')} aria-label={`${site.nomeExibicao}, página inicial`}>
       <span class="hdr__mono" aria-hidden="true">{site.monograma}</span>
       <span class="hdr__name" aria-hidden="true">{site.nomeExibicao}</span>
     </a>
 
     <ul role="list" class="hdr__links">
       {nav.slice(1).map((item) => (
-        <li><a href={item.href} aria-current={isAtual(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        <li><a href={url(item.href)} aria-current={isAtual(item.href) ? 'page' : undefined}>{item.label}</a></li>
       ))}
     </ul>
 
@@ -42,7 +43,7 @@ const isAtual = (href: string) => (href === '/' ? atual === '/' : atual.startsWi
 <dialog class="mm" id="menu-mobile" aria-label="Menu" data-menu>
   <div class="mm__rings" aria-hidden="true"><Rings /></div>
   <div class="mm__top">
-    <a class="hdr__brand" href="/" aria-label={`${site.nomeExibicao}, página inicial`}>
+    <a class="hdr__brand" href={url('/')} aria-label={`${site.nomeExibicao}, página inicial`}>
       <span class="hdr__mono" aria-hidden="true">{site.monograma}</span>
     </a>
     <button class="mm__close" type="button" data-menu-close><span class="sr-only">Fechar menu</span></button>
@@ -51,7 +52,7 @@ const isAtual = (href: string) => (href === '/' ? atual === '/' : atual.startsWi
   <ul role="list" class="mm__links">
     {nav.map((item, i) => (
       <li class="ln" style={`--i: ${i}`}>
-        <a href={item.href} aria-current={isAtual(item.href) ? 'page' : undefined}>
+        <a href={url(item.href)} aria-current={isAtual(item.href) ? 'page' : undefined}>
           <span class="mm__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{item.label}
         </a>
       </li>

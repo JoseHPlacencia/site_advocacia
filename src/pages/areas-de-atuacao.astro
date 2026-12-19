@@ -3,6 +3,7 @@
  * Áreas de atuação — só as áreas com `ativo: true` (content/areas.ts).
  * Índice fixo à esquerda (desktop) + cards detalhados com âncora própria (/areas-de-atuacao#slug).
  */
+import { url } from '@/lib/url';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
@@ -50,7 +51,7 @@ import { oabTexto, site } from '@/content/site';
         <div class="missing" data-reveal>
           <h2 class="missing__title">{t.naoEncontrou.titulo}</h2>
           <p>{t.naoEncontrou.texto}</p>
-          <Button href="/contato" variant="outline" icon="arrow-right">Entrar em contato</Button>
+          <Button href={url('/contato')} variant="outline" icon="arrow-right">Entrar em contato</Button>
         </div>
       </div>
     </div>

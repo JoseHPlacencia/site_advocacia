@@ -4,6 +4,7 @@
  * e, com JavaScript, valida em tempo real com as mesmas regras do servidor (lib/contato.ts).
  * Turnstile é carregado só quando a pessoa começa a preencher (e só se houver chave).
  */
+import { url } from '@/lib/url';
 import Field from '@/components/ui/Field.astro';
 import Checkbox from '@/components/ui/Checkbox.astro';
 import Button from '@/components/ui/Button.astro';
@@ -12,10 +13,29 @@ import { LIMITES } from '@/lib/contato';
 import { whatsappUrl } from '@/lib/whatsapp';
 
 const t = contatoPagina.form;
-const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+/*
+ * Para onde o formulário envia:
+ *  - PUBLIC_FORM_ENDPOINT (ex.: https://formspree.io/f/xxxx) → serviço externo; usado no GitHub Pages.
+ *  - senão, na Vercel → rota própria /api/contato (Resend).
+ *  - senão (Pages sem serviço configurado) → o envio fica indisponível e o formulário indica o WhatsApp.
+ */
+const externo = import.meta.env.PUBLIC_FORM_ENDPOINT || '';
+const temServidor = import.meta.env.PUBLIC_DEPLOY_TARGET === 'vercel';
+const action = externo || (temServidor ? url('/api/contato') : '');
+const turnstileKey = !externo && temServidor ? import.meta.env.PUBLIC_TURNSTILE_SITE_KEY : undefined;
 ---
 
-<form class="cf" id="formulario" method="post" action="/api/contato" novalidate data-contact-form data-turnstile={turnstileKey || undefined}>
+<form
+  class="cf"
+  id="formulario"
+  method="post"
+  action={action || undefined}
+  novalidate
+  data-contact-form
+  data-externo={externo ? '' : undefined}
+  data-indisponivel={action ? undefined : ''}
+  data-turnstile={turnstileKey || undefined}
+>
   <div class="cf__head">
     <p class="label">{t.rotulo}</p>
     <h2 class="cf__title">{t.titulo}</h2>
@@ -36,14 +56,15 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
   <!-- Honeypot: invisível para pessoas e leitores de tela -->
   <div class="cf__hp" aria-hidden="true">
-    <label for="f-website">Não preencha este campo</label>
-    <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off" />
+    <label for="f-gotcha">Não preencha este campo</label>
+    <input type="text" id="f-gotcha" name="_gotcha" tabindex="-1" autocomplete="off" />
   </div>
   <input type="hidden" name="ts" value="" data-ts />
+  {externo && <input type="hidden" name="_subject" value="Contato pelo site" />}
 
   <p class="cf__privacy">{t.privacidade}</p>
   <Checkbox name="consentimento" required>
-    Li e concordo com a <a href="/politica-de-privacidade" target="_blank" rel="noopener">Política de Privacidade<span class="sr-only"> (abre em nova aba)</span></a> e autorizo o uso dos meus dados para retorno deste contato.
+    Li e concordo com a <a href={url('/politica-de-privacidade')} target="_blank" rel="noopener">Política de Privacidade<span class="sr-only"> (abre em nova aba)</span></a> e autorizo o uso dos meus dados para retorno deste contato.
   </Checkbox>
 
   <div class="cf__turnstile" data-turnstile-slot></div>
@@ -138,21 +159,38 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         return;
       }
 
+      if (form.hasAttribute('data-indisponivel')) {
+        status('erro', 'Envio pelo formulário indisponível no momento.', 'Por favor, use o WhatsApp ou o e-mail ao lado.');
+        return;
+      }
+      const corpo = new FormData(form);
+      if (form.hasAttribute('data-externo')) {
+        // O serviço externo não valida o tempo mínimo: a checagem é feita aqui e o campo não é enviado.
+        if (Date.now() - Number(corpo.get('ts')) < 3000) {
+          status('erro', 'Envio muito rápido.', 'Aguarde alguns segundos e tente novamente.');
+          return;
+        }
+        corpo.delete('ts');
+      }
+
       submit.disabled = true;
       submit.setAttribute('aria-busy', 'true');
       submitLabel.textContent = 'Enviando…';
       try {
-        const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const r = await fetch(form.action, { method: 'POST', body: corpo, headers: { Accept: 'application/json' } });
         const j = await r.json().catch(() => ({ ok: false, message: 'Resposta inesperada do servidor.' }));
-        if (j.ok) {
+        if (r.ok && j.ok !== false) {
           form.reset();
           tocados.clear();
           mostrar({});
           form.querySelector<HTMLInputElement>('[data-ts]')!.value = String(Date.now());
           status('ok', 'Mensagem enviada.', 'Obrigado pelo contato. O retorno será feito pelo e-mail ou telefone informado.');
         } else {
-          if (j.errors) mostrar(j.errors);
-          status('erro', 'Não foi possível enviar.', j.message ?? '');
+          // Rota própria: { errors: { campo: msg } } · Formspree: { errors: [{ field, message }] }
+          if (j.errors && !Array.isArray(j.errors)) mostrar(j.errors);
+          // Mensagens do serviço externo vêm em inglês: mostra-se um texto próprio.
+          const msg = Array.isArray(j.errors) ? 'Confira os dados informados e tente novamente, ou use o WhatsApp.' : j.message;
+          status('erro', 'Não foi possível enviar.', msg || 'Tente novamente em instantes ou use o WhatsApp.');
         }
       } catch {
         status('erro', 'Não foi possível enviar.', 'Verifique sua conexão e tente novamente, ou use o WhatsApp.');

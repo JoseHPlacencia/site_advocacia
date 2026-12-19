@@ -8,7 +8,10 @@
  * arcos se desenham do meio para fora · letras do nome sobem · linhas de canto sobem ·
  * botões abrem da esquerda · rótulos aparecem. Roda uma vez; sem movimento reduzido.
  */
+import { url } from '@/lib/url';
+import { Picture } from 'astro:assets';
 import Rings from '@/components/decor/Rings.astro';
+import retrato from '@/assets/retrato-hero.jpg';
 import { site, oabTexto } from '@/content/site';
 import { home } from '@/content/paginas';
 import { whatsappUrl } from '@/lib/whatsapp';
@@ -32,9 +35,18 @@ const linhas = (l: string[]) => l.map((s) => ({ s }));
   </script>
 
   <div class="scene">
-    <div class="portrait" role="img" aria-label="Espaço reservado para a foto profissional">
-      <span class="ghost" aria-hidden="true">{site.monograma}</span>
-      <span class="caption" aria-hidden="true">Foto profissional</span>
+    <div class="portrait">
+      <Picture
+        src={retrato}
+        formats={['avif', 'webp']}
+        widths={[320, 480, 613]}
+        sizes="(max-width: 560px) 120vw, 56vh"
+        alt="Retrato profissional da advogada"
+        loading="eager"
+        fetchpriority="high"
+        draggable="false"
+        class="portrait__img"
+      />
     </div>
     <Rings />
     <h1 class="title" id="hero-nome" aria-label={site.nomeExibicao}>
@@ -48,7 +60,7 @@ const linhas = (l: string[]) => l.map((s) => ({ s }));
     </p>
     <p class="copy copy--tr">{linhas(t.cantoSupDir).map(({ s }) => <span class="ln"><span>{s}</span></span>)}</p>
     <div class="ctas">
-      <a class="btn" href="/areas-de-atuacao"><span class="lbl">{t.ctaAreas}</span></a>
+      <a class="btn" href={url('/areas-de-atuacao')}><span class="lbl">{t.ctaAreas}</span></a>
       <a class="btn" href={whatsappUrl()} target="_blank" rel="noopener">
         <span class="lbl">{t.ctaWhatsapp}</span><span class="sr-only"> (abre em nova aba)</span>
       </a>
@@ -113,22 +125,32 @@ const linhas = (l: string[]) => l.map((s) => ({ s }));
     --sc: max(calc(100vw / 1280), calc(100dvh / 800));
     --u: clamp(0.72px, min(calc(100vw / 1280), calc(100dvh / 800)), 3px);
     position: relative; height: 100dvh; min-height: 560px; overflow: hidden;
-    background: var(--slate); color: var(--ivory);
+    background: #120f0d; color: var(--ivory);
   }
   .scene { position: absolute; left: 50%; top: 50%; width: calc(1280 * var(--sc)); height: calc(800 * var(--sc)); transform: translate(-50%, -50%); }
+  /* Foto no centro do palco, em altura total; laterais e base se fundem ao fundo escuro */
   .portrait {
-    position: absolute; inset: 0; display: grid; place-items: center;
-    background: radial-gradient(60% 70% at 50% 45%, #4a6676 0%, var(--slate) 55%, #2c4250 100%);
+    position: absolute; inset: 0; display: flex; justify-content: center;
+    background: radial-gradient(38% 60% at 50% 40%, #3a2c22 0%, #1d1713 55%, #120f0d 100%);
   }
-  .ghost { font: 500 calc(420 * var(--sc)) / 1 var(--font-display); color: rgb(250 247 241 / 0.05); user-select: none; }
-  .caption {
-    position: absolute; top: calc(640 * var(--sc)); font: 400 calc(11 * var(--sc)) / 1 var(--font-mono);
-    letter-spacing: 0.12em; text-transform: uppercase; color: rgb(250 247 241 / 0.45);
+  .portrait :global(picture) { height: 100%; }
+  .portrait :global(.portrait__img) {
+    height: 100%; width: auto; max-width: none; object-fit: cover; user-select: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%), linear-gradient(180deg, #000 70%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%), linear-gradient(180deg, #000 70%, transparent 100%);
+    mask-composite: intersect;
+  }
+  /* Véu discreto para manter o nome e os textos legíveis sobre a foto */
+  .portrait::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgb(10 8 7 / 0.35) 0%, transparent 25%, transparent 42%, rgb(10 8 7 / 0.45) 58%, rgb(10 8 7 / 0.15) 72%, rgb(10 8 7 / 0.6) 100%);
   }
   .title {
     position: absolute; left: 0; width: calc(1270 * var(--sc)); top: calc(372 * var(--sc));
     font: 500 min(calc(58 * var(--sc)), 10vw) / 1 var(--font-display); letter-spacing: -0.01em;
     color: var(--ivory); text-align: center; white-space: nowrap;
+    text-shadow: 0 2px 24px rgb(0 0 0 / 0.45);
   }
   .title span { display: inline-block; }
   .ui { position: absolute; inset: 0; }
@@ -164,7 +186,6 @@ const linhas = (l: string[]) => l.map((s) => ({ s }));
   }
   @media (max-width: 560px) {
     .stage { --u: clamp(0.72px, calc(100vw / 470), 1px); }
-    .caption { display: none; }
     .copy--tl { left: calc(20 * var(--u)); top: calc(110 * var(--u)); }
     .copy--tr { right: calc(20 * var(--u)); top: calc(110 * var(--u)); }
     .copy--bl { left: calc(20 * var(--u)); bottom: calc(24 * var(--u)); }

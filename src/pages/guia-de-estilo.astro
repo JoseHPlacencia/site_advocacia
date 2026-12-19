@@ -1,5 +1,6 @@
 ---
 /* Guia de estilo interno — não indexado e fora do sitemap. Referência viva do design system. */
+import { url } from '@/lib/url';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
@@ -89,7 +90,7 @@ const icones = ['scale', 'users', 'shopping-bag', 'shield-check', 'briefcase', '
   <section class="section surface-sand">
     <div class="container stack">
       <SectionHeading numero="05" rotulo="Cards de área" linhas={['Resumo e *detalhado*']} />
-      <div class="grid3">{areas.slice(0, 3).map((a, i) => <AreaCard area={a} index={i} href={`/areas-de-atuacao#${a.slug}`} />)}</div>
+      <div class="grid3">{areas.slice(0, 3).map((a, i) => <AreaCard area={a} index={i} href={url(`/areas-de-atuacao#${a.slug}`)} />)}</div>
       <AreaCard area={areas[1]} index={1} detalhado />
     </div>
   </section>
@@ -116,7 +117,7 @@ const icones = ['scale', 'users', 'shopping-bag', 'shield-check', 'briefcase', '
         <Field name="email" label="E-mail" type="email" required autocomplete="email" value="nome@" error="Informe um e-mail válido, por exemplo nome@dominio.com.br." />
         <Field name="telefone" label="Telefone" type="tel" autocomplete="tel" inputmode="tel" hint="Com DDD. Usado apenas para retorno." />
         <Field name="mensagem" label="Mensagem" type="textarea" required maxlength={2000} />
-        <Checkbox name="consentimento" required>Li e concordo com a <a href="/politica-de-privacidade">Política de Privacidade</a>.</Checkbox>
+        <Checkbox name="consentimento" required>Li e concordo com a <a href={url('/politica-de-privacidade')}>Política de Privacidade</a>.</Checkbox>
         <Button type="submit" icon="arrow-right">Enviar mensagem</Button>
         <Notice tone="success" title="Mensagem enviada.">Obrigado pelo contato. O retorno será feito pelo e-mail ou telefone informado.</Notice>
         <Notice tone="error" title="Não foi possível enviar.">Verifique sua conexão e tente novamente, ou use o WhatsApp.</Notice>

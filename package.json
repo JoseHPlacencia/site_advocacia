@@ -7,6 +7,8 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "build:prod": "PRODUCTION_STRICT=1 astro build",
+    "build:pages": "DEPLOY_TARGET=github-pages astro check && DEPLOY_TARGET=github-pages astro build",
+    "preview:pages": "DEPLOY_TARGET=github-pages astro preview",
     "preview": "astro preview",
     "check": "astro check",
     "format": "prettier --write ."
