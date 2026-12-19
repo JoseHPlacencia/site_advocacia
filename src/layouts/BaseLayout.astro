@@ -9,11 +9,13 @@ import { site } from '@/content/site';
 interface Props {
   title?: string;
   description?: string;
-  /** true quando a página começa com HeroStage/PageHero (o header fixo flutua sobre ele) */
+  /** true quando a página começa com HeroCapa/PageHero (o header fixo flutua sobre ele) */
   overlayHeader?: boolean;
+  /** header sem painel enquanto está no topo (capa com foto de fundo) */
+  headerTransparente?: boolean;
   noindex?: boolean;
 }
-const { title, description = site.seo.descricao, overlayHeader = false, noindex = false } = Astro.props;
+const { title, description = site.seo.descricao, overlayHeader = false, headerTransparente = false, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.nomeExibicao}` : site.seo.titulo;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const gsc = import.meta.env.PUBLIC_GSC_VERIFICATION;
@@ -51,7 +53,7 @@ const gsc = import.meta.env.PUBLIC_GSC_VERIFICATION;
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <Header />
+    <Header transparente={headerTransparente} />
     <main id="conteudo" class:list={{ 'main--offset': !overlayHeader }}>
       <slot />
     </main>

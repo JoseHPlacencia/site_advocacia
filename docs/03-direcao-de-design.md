@@ -104,3 +104,12 @@ A referência enviada (landing de tela cheia com arcos finos) passa a guiar **o 
 - **Rótulos mono** ("02 — SOBRE") abrindo cada seção; **textos de canto** em blocos de informação (horários, OAB, cidade).
 - **Botões-painel** retangulares (sem arredondamento) em todo o site, com inversão de cor no hover.
 - **Entradas:** linhas sobem por máscara, painéis abrem por `clip-path` e fios se desenham. Tudo desligado com `prefers-reduced-motion`.
+
+## Capa da Home — foto de fundo (substitui o palco central)
+
+- Inspirada em capas editoriais de escritórios: retrato da advogada no escritório em tela cheia (ela à esquerda); nome em serifa monumental na base, por cima da foto; à direita, sobre a parede escura, rótulo da OAB, texto curto e chamada em pílula; rodapé em mono com modalidade, cidade e hora marcada. Véus escuros no topo, na base e à direita garantem a leitura.
+- O header fica **transparente** enquanto está no topo da Home (`headerTransparente` no BaseLayout) e volta ao painel navy ao rolar; o botão "Agendar" vira pílula nesse estado.
+- No celular a foto sobe ~11% (o cabelo passa sob o header transparente) para o texto ficar sobre o blazer, nunca sobre o rosto.
+- Movimento (só sem `prefers-reduced-motion`): a foto assenta com um zoom leve para trás, o nome sobe por máscara, textos entram em sequência; ao rolar, a foto desce mais devagar (CSS scroll-driven, onde houver suporte).
+- A capa usa entrada própria no carregamento, não o `data-reveal` (o observador ignora a faixa inferior da tela).
+- Foto: `src/assets/retrato-capa.jpg` (1449×1086, gerada em AVIF/WebP/JPG de 640 a 1449 px). Componente: `src/components/sections/HeroFoto.astro`.

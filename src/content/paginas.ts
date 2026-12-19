@@ -5,11 +5,9 @@
  */
 export const home = {
   hero: {
-    cantoSupEsq: ['Advocacia'],
-    cantoSupDir: ['Orientação jurídica', 'com clareza, ética', 'e atenção ao detalhe.'],
-    cantoInfEsq: ['Atendimento presencial', 'e online'],
-    ctaAreas: 'Áreas de atuação',
-    ctaWhatsapp: 'WhatsApp',
+    ctaAgendar: 'Agendar atendimento',
+    ctaAreas: 'Conhecer as áreas',
+    meta: ['Atendimento presencial e online', 'Com hora marcada'],
   },
   areas: {
     rotulo: 'Áreas de atuação',

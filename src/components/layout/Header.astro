@@ -13,11 +13,13 @@ import { whatsappUrl } from '@/lib/whatsapp';
 import Icon from '@/components/ui/Icon.astro';
 import Rings from '@/components/decor/Rings.astro';
 
+interface Props { transparente?: boolean }
+const { transparente = false } = Astro.props;
 const atual = rota(Astro.url.pathname);
 const isAtual = (href: string) => (href === '/' ? atual === '/' : atual.startsWith(href));
 ---
 
-<header class="hdr" data-hdr>
+<header class:list={["hdr", { "hdr--transp": transparente }]} data-hdr>
   <nav class="hdr__panel" aria-label="Principal">
     <a class="hdr__brand" href={url('/')} aria-label={`${site.nomeExibicao}, página inicial`}>
       <span class="hdr__mono" aria-hidden="true">{site.monograma}</span>
@@ -134,6 +136,17 @@ const isAtual = (href: string) => (href === '/' ? atual === '/' : atual.startsWi
     transition: box-shadow var(--dur-base);
   }
   .hdr--scrolled .hdr__panel { box-shadow: 0 10px 30px -18px rgb(10 19 32 / 0.6); }
+
+  /* Variante transparente (capa com foto): sem painel no topo; volta ao painel ao rolar */
+  .hdr__panel { transition: box-shadow var(--dur-base), background var(--dur-base) var(--ease-settle); }
+  .hdr--transp:not(.hdr--scrolled) .hdr__panel { background: transparent; padding-left: 0; }
+  .hdr--transp:not(.hdr--scrolled) .hdr__cta {
+    align-self: center; height: 40px; padding-inline: var(--s-5); border-radius: 999px;
+    background: transparent; color: var(--ivory); border: 1px solid rgb(250 247 241 / 0.6);
+  }
+  .hdr--transp:not(.hdr--scrolled) .hdr__cta:hover { background: var(--ivory); color: var(--navy-950); }
+  .hdr--transp:not(.hdr--scrolled) .hdr__cta:focus-visible { outline-color: var(--ivory); outline-offset: 3px; }
+  .hdr--transp.hdr--intro .hdr__panel { animation: none; }
   .hdr--intro .hdr__panel { animation: hdr-wipe 800ms var(--ease-panel) 150ms both; }
   .hdr--intro .hdr__panel > * { animation: hdr-fade 600ms var(--ease-settle) 650ms both; }
   @keyframes hdr-wipe { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
