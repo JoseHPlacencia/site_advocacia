@@ -3,9 +3,9 @@ import { SiteSchema } from './schema';
 
 /** Dados gerais da advogada. Valores marcados com F() ainda são fictícios. */
 export const site = SiteSchema.parse({
-  nome: 'Miranda Poças',
-  nomeExibicao: 'Miranda Poças',
-  monograma: 'MP',
+  nome: 'Miranda',
+  nomeExibicao: 'Miranda',
+  monograma: 'M',
   oab: { uf: F('SP'), numero: F('000.000') },
   frase: F('Orientação jurídica com clareza, ética e atenção a cada detalhe.'),
   descricao: F(
@@ -33,7 +33,7 @@ export const site = SiteSchema.parse({
     { nome: 'LinkedIn', url: F('https://linkedin.com/in/exemplo'), icone: 'linkedin' },
   ],
   seo: {
-    titulo: 'Miranda Poças · Advocacia',
+    titulo: 'Miranda · Advocacia',
     descricao: F(
       'Advocacia com atendimento individualizado, presencial e online. Conheça as áreas de atuação e agende um atendimento.',
     ),

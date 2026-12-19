@@ -9,9 +9,9 @@
 
 | Campo | Valor fictício |
 |---|---|
-| Nome completo | ~~Helena Duarte Vasconcelos~~ → **Miranda Poças** (real) |
-| Nome de exibição / logotipo | ~~Helena Vasconcelos~~ → **Miranda Poças · Advocacia** (real) |
-| Monograma | ~~HV~~ → **MP** (real) |
+| Nome completo | ~~Helena Duarte Vasconcelos~~ → **Miranda** (real) |
+| Nome de exibição / logotipo | ~~Helena Vasconcelos~~ → **Miranda · Advocacia** (real) |
+| Monograma | ~~HV~~ → **M** (real) |
 | Registro | OAB/SP 000.000 |
 | Frase institucional | "Orientação jurídica com clareza, ética e atenção a cada detalhe." |
 | Descrição curta | "Atendimento jurídico individualizado, com escuta atenta e comunicação transparente em todas as etapas." |
