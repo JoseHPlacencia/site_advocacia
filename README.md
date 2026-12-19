@@ -25,3 +25,13 @@ O schema (`schema.ts`) valida tudo no build: campo faltando ou WhatsApp em forma
 ## Documentação do projeto
 
 `docs/00`–`03`: decisões técnicas, dados fictícios, checklist para a advogada e direção de design.
+
+## Formulário de contato (Fase 8)
+
+- Rota serverless: `src/pages/api/contato.ts` (única parte não estática do site; adaptador `@astrojs/vercel`).
+- Regras de validação compartilhadas entre navegador e servidor: `src/lib/contato.ts`.
+- Antispam: honeypot, tempo mínimo de 3 s, limite de 8 envios por IP a cada 10 min e Cloudflare Turnstile (quando configurado).
+- Nenhum dado é armazenado: a mensagem vai por e-mail (Resend), com `reply_to` para quem escreveu.
+- Funciona sem JavaScript (POST comum com redirecionamento para `/contato#envio-ok`).
+- Sem `RESEND_API_KEY`, o envio é **simulado** em desenvolvimento (aparece no terminal). Em produção, sem a chave, o formulário mostra erro e indica o WhatsApp — nunca finge que enviou.
+- O mapa do Google só carrega depois do clique do visitante.

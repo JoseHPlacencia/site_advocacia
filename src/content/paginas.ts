@@ -99,3 +99,28 @@ export const servicosPagina = {
     aviso: 'O envio de mensagens pelo site não estabelece, por si só, uma relação de representação jurídica. Evite enviar informações sensíveis antes do primeiro contato.',
   },
 };
+
+export const contatoPagina = {
+  hero: { titulo: 'Entre em', tituloItalico: 'contato' },
+  canais: {
+    rotulo: 'Canais de atendimento',
+    linhas: ['Fale pelo canal', 'de sua *preferência*'],
+    texto: 'Para agendar um atendimento ou tirar dúvidas sobre o funcionamento, use o WhatsApp, o e-mail ou o formulário.',
+  },
+  form: {
+    rotulo: 'Formulário',
+    titulo: 'Envie uma mensagem',
+    texto: 'Descreva brevemente a situação. Não é necessário enviar documentos neste momento.',
+    privacidade:
+      'Os dados informados são usados apenas para responder ao seu contato e não são compartilhados com terceiros nem utilizados para outras finalidades.',
+    sucesso: { titulo: 'Mensagem enviada.', texto: 'Obrigado pelo contato. O retorno será feito pelo e-mail ou telefone informado.' },
+    erroGeral: 'Não foi possível enviar.',
+    alternativa: 'Se preferir, fale pelo WhatsApp.',
+  },
+  mapa: {
+    rotulo: 'Localização',
+    aviso: 'O mapa é fornecido pelo Google e só é carregado se você clicar no botão abaixo. Ao carregá-lo, o Google pode coletar dados de navegação.',
+    botao: 'Carregar mapa',
+    abrir: 'Abrir no Google Maps',
+  },
+};

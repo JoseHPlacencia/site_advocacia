@@ -1,0 +1,203 @@
+---
+/*
+ * Formulário de contato — funciona sem JavaScript (POST normal + redirecionamento)
+ * e, com JavaScript, valida em tempo real com as mesmas regras do servidor (lib/contato.ts).
+ * Turnstile é carregado só quando a pessoa começa a preencher (e só se houver chave).
+ */
+import Field from '@/components/ui/Field.astro';
+import Checkbox from '@/components/ui/Checkbox.astro';
+import Button from '@/components/ui/Button.astro';
+import { contatoPagina } from '@/content/paginas';
+import { LIMITES } from '@/lib/contato';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+const t = contatoPagina.form;
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<form class="cf" id="formulario" method="post" action="/api/contato" novalidate data-contact-form data-turnstile={turnstileKey || undefined}>
+  <div class="cf__head">
+    <p class="label">{t.rotulo}</p>
+    <h2 class="cf__title">{t.titulo}</h2>
+    <p class="cf__text">{t.texto}</p>
+  </div>
+
+  <!-- Sem JavaScript: o servidor redireciona para #envio-ok / #envio-erro e o CSS (:target) mostra a mensagem -->
+  <p class="cf__nojs cf__nojs--ok" id="envio-ok" tabindex="-1"><strong>{t.sucesso.titulo}</strong> {t.sucesso.texto}</p>
+  <p class="cf__nojs cf__nojs--err" id="envio-erro" tabindex="-1"><strong>{t.erroGeral}</strong> Verifique os campos e tente novamente. {t.alternativa}</p>
+  <div class="cf__status" data-status aria-live="polite" tabindex="-1" hidden></div>
+
+  <div class="cf__grid">
+    <Field name="nome" label="Nome" required autocomplete="name" maxlength={LIMITES.nome[1]} />
+    <Field name="email" label="E-mail" type="email" required autocomplete="email" inputmode="email" maxlength={254} />
+    <Field name="telefone" label="Telefone" type="tel" autocomplete="tel" inputmode="tel" hint="Com DDD. Usado apenas para retorno." maxlength={16} />
+  </div>
+  <Field name="mensagem" label="Mensagem" type="textarea" required maxlength={LIMITES.mensagem[1]} hint={`Até ${LIMITES.mensagem[1]} caracteres.`} />
+
+  <!-- Honeypot: invisível para pessoas e leitores de tela -->
+  <div class="cf__hp" aria-hidden="true">
+    <label for="f-website">Não preencha este campo</label>
+    <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+  <input type="hidden" name="ts" value="" data-ts />
+
+  <p class="cf__privacy">{t.privacidade}</p>
+  <Checkbox name="consentimento" required>
+    Li e concordo com a <a href="/politica-de-privacidade" target="_blank" rel="noopener">Política de Privacidade<span class="sr-only"> (abre em nova aba)</span></a> e autorizo o uso dos meus dados para retorno deste contato.
+  </Checkbox>
+
+  <div class="cf__turnstile" data-turnstile-slot></div>
+
+  <div class="cf__actions">
+    <Button type="submit" icon="arrow-right" data-submit>Enviar mensagem</Button>
+    <a class="cf__alt" href={whatsappUrl()} target="_blank" rel="noopener">{t.alternativa}<span class="sr-only"> (abre em nova aba)</span></a>
+  </div>
+</form>
+
+<script>
+  import { normalizar, validar, formatarTelefone, type Erros } from '@/lib/contato';
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const statusBox = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = submit.querySelector('.btn__label')!;
+    const tel = form.querySelector<HTMLInputElement>('#f-telefone')!;
+    const campos = ['nome', 'email', 'telefone', 'mensagem', 'consentimento'] as const;
+    const tocados = new Set<string>();
+    form.querySelector<HTMLInputElement>('[data-ts]')!.value = String(Date.now());
+
+    const ler = () => {
+      const fd = new FormData(form);
+      return normalizar({ ...Object.fromEntries(fd.entries()), consentimento: fd.get('consentimento') === 'on' });
+    };
+    const mostrar = (erros: Erros, apenasTocados = false) => {
+      campos.forEach((c) => {
+        const input = form.querySelector<HTMLInputElement>(`#f-${c}`)!;
+        const out = form.querySelector<HTMLElement>(`#f-${c}-error`)!;
+        const msg = apenasTocados && !tocados.has(c) ? '' : erros[c] ?? '';
+        out.textContent = msg;
+        msg ? input.setAttribute('aria-invalid', 'true') : input.removeAttribute('aria-invalid');
+      });
+    };
+    const status = (tipo: 'ok' | 'erro' | 'info', titulo: string, texto = '') => {
+      statusBox.hidden = false;
+      statusBox.innerHTML = '';
+      const p = document.createElement('p');
+      p.className = tipo === 'ok' ? 'cf__ok' : tipo === 'erro' ? 'cf__err' : 'cf__info';
+      p.setAttribute('role', tipo === 'erro' ? 'alert' : 'status');
+      const b = document.createElement('strong');
+      b.textContent = titulo;
+      p.append(b, texto ? ` ${texto}` : '');
+      statusBox.append(p);
+    };
+
+    // Máscara de telefone
+    tel.addEventListener('input', () => { tel.value = formatarTelefone(tel.value); });
+
+    // Validação ao sair do campo e, depois de tocado, enquanto digita
+    form.addEventListener('focusout', (e) => {
+      const n = (e.target as HTMLInputElement).name;
+      if (campos.includes(n as any)) { tocados.add(n); mostrar(validar(ler()), true); }
+    });
+    form.addEventListener('input', () => { if (tocados.size) mostrar(validar(ler()), true); });
+    form.addEventListener('change', (e) => {
+      if ((e.target as HTMLInputElement).name === 'consentimento') { tocados.add('consentimento'); mostrar(validar(ler()), true); }
+    });
+
+    // Turnstile sob demanda
+    const key = form.dataset.turnstile;
+    let turnstileCarregado = false;
+    const carregarTurnstile = () => {
+      if (!key || turnstileCarregado) return;
+      turnstileCarregado = true;
+      const slot = form.querySelector<HTMLElement>('[data-turnstile-slot]')!;
+      const w = document.createElement('div');
+      w.className = 'cf-turnstile';
+      w.dataset.sitekey = key;
+      w.dataset.language = 'pt-br';
+      w.dataset.theme = 'light';
+      slot.append(w);
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+      s.async = true;
+      document.head.append(s);
+    };
+    form.addEventListener('focusin', carregarTurnstile, { once: true });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      campos.forEach((c) => tocados.add(c));
+      const dados = ler();
+      const erros = validar(dados);
+      mostrar(erros);
+      const primeiro = campos.find((c) => erros[c]);
+      if (primeiro) {
+        status('erro', 'Revise os campos destacados.');
+        form.querySelector<HTMLElement>(`#f-${primeiro}`)!.focus();
+        return;
+      }
+
+      submit.disabled = true;
+      submit.setAttribute('aria-busy', 'true');
+      submitLabel.textContent = 'Enviando…';
+      try {
+        const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({ ok: false, message: 'Resposta inesperada do servidor.' }));
+        if (j.ok) {
+          form.reset();
+          tocados.clear();
+          mostrar({});
+          form.querySelector<HTMLInputElement>('[data-ts]')!.value = String(Date.now());
+          status('ok', 'Mensagem enviada.', 'Obrigado pelo contato. O retorno será feito pelo e-mail ou telefone informado.');
+        } else {
+          if (j.errors) mostrar(j.errors);
+          status('erro', 'Não foi possível enviar.', j.message ?? '');
+        }
+      } catch {
+        status('erro', 'Não foi possível enviar.', 'Verifique sua conexão e tente novamente, ou use o WhatsApp.');
+      } finally {
+        submit.disabled = false;
+        submit.removeAttribute('aria-busy');
+        submitLabel.textContent = 'Enviar mensagem';
+        // Traz a mensagem para a tela (descontando o header fixo) e move o foco para ela
+        const topo = statusBox.getBoundingClientRect().top;
+        if (topo < 100 || topo > innerHeight - 80) {
+          const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          scrollTo({ top: scrollY + topo - 110, behavior: reduzir ? 'auto' : 'smooth' });
+        }
+        statusBox.focus({ preventScroll: true });
+        (window as any).turnstile?.reset?.();
+      }
+    });
+  }
+</script>
+
+<style>
+  .cf { display: grid; gap: var(--s-5); padding: clamp(24px, 4vw, 48px); background: var(--ivory); border: 1px solid var(--line); position: relative; }
+  .cf::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: var(--gold); }
+  .cf__head { display: grid; gap: var(--s-3); margin-bottom: var(--s-2); }
+  .cf__title { font-size: var(--fs-h3); }
+  .cf__text { color: var(--muted); }
+  .cf__grid { display: grid; gap: var(--s-5); }
+  .cf__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .cf__privacy { font-size: var(--fs-label); color: var(--muted); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .cf__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); padding-top: var(--s-2); }
+  .cf__alt { font-size: var(--fs-sm); color: var(--navy-900); text-underline-offset: 3px; }
+  .cf__turnstile:empty { display: none; }
+  .cf__status, .cf__nojs { scroll-margin-top: 96px; }
+  .cf__status:focus { outline: none; }
+  .cf__nojs { display: none; padding: var(--s-4) var(--s-5); border-left: 2px solid currentColor; background: #fff; font-size: var(--fs-sm); }
+  .cf__nojs:target { display: block; }
+  .cf__nojs--ok { color: var(--success); }
+  .cf__nojs--err { color: var(--error); }
+  .cf__status :global(p) { padding: var(--s-4) var(--s-5); border-left: 2px solid currentColor; background: #fff; font-size: var(--fs-sm); }
+  .cf__status :global(.cf__ok) { color: var(--success); }
+  .cf__status :global(.cf__err) { color: var(--error); }
+  .cf__status :global(.cf__info) { color: var(--navy-700); }
+  .cf :global([aria-busy='true']) { cursor: progress; }
+  @media (min-width: 640px) {
+    .cf__grid { grid-template-columns: 1fr 1fr; }
+    .cf__grid > :global(:first-child) { grid-column: 1 / -1; }
+  }
+</style>

@@ -1,13 +1,152 @@
 ---
+/*
+ * Contato — canais (WhatsApp, e-mail, telefone, endereço, horários, redes), formulário e mapa sob demanda.
+ * O mapa do Google só carrega após clique (privacidade/LGPD e desempenho). Sem endereço, a seção some.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageStub from '@/components/ui/PageStub.astro';
-import { site } from '@/content/site';
+import PageHero from '@/components/sections/PageHero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import ContactForm from '@/components/sections/ContactForm.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import TextLink from '@/components/ui/TextLink.astro';
+import { site, oabTexto } from '@/content/site';
+import { contatoPagina as t } from '@/content/paginas';
 import { whatsappUrl } from '@/lib/whatsapp';
+
+const e = site.endereco;
+const enderecoLinha = e ? `${e.logradouro}${e.complemento ? ` — ${e.complemento}` : ''}, ${e.bairro}, ${e.cidade}/${e.uf}, ${e.cep}` : '';
+const q = e ? encodeURIComponent(e.mapsQuery) : '';
+const mapsEmbed = `https://www.google.com/maps?q=${q}&output=embed`;
+const mapsLink = `https://www.google.com/maps/search/?api=1&query=${q}`;
 ---
 
-<BaseLayout title="Contato" description="Formas de contato, horários de atendimento e endereço.">
-  <PageStub numero="05" titulo="Contato" fase="Fase 8">
-    <p><a href={whatsappUrl()} target="_blank" rel="noopener">WhatsApp {site.contato.whatsappExibicao}</a></p>
-    <p><a href={`mailto:${site.contato.email}`}>{site.contato.email}</a></p>
-  </PageStub>
+<BaseLayout title="Contato" description={`Fale com ${site.nomeExibicao}: WhatsApp, e-mail, formulário${e ? ` e endereço em ${e.cidade}/${e.uf}` : ''}.`} overlayHeader>
+  <PageHero
+    numero="05 — Contato"
+    titulo={t.hero.titulo}
+    tituloItalico={t.hero.tituloItalico}
+    cantoEsq={[site.contato.whatsappExibicao, site.contato.email]}
+    cantoDir={site.contato.horarios}
+  />
+
+  <section class="section">
+    <div class="container grid">
+      <div class="info">
+        <SectionHeading numero="01" rotulo={t.canais.rotulo} linhas={t.canais.linhas} intro={t.canais.texto} />
+
+        <div data-reveal style="--d: 150ms">
+          <Button href={whatsappUrl()} external icon="message-circle">Conversar no WhatsApp</Button>
+        </div>
+
+        <dl class="channels" data-reveal style="--d: 220ms">
+          <div>
+            <dt class="label"><Icon name="phone" size={16} />WhatsApp</dt>
+            <dd><a href={whatsappUrl()} target="_blank" rel="noopener">{site.contato.whatsappExibicao}<span class="sr-only"> (abre em nova aba)</span></a></dd>
+          </div>
+          <div>
+            <dt class="label"><Icon name="mail" size={16} />E-mail</dt>
+            <dd><a href={`mailto:${site.contato.email}`}>{site.contato.email}</a></dd>
+          </div>
+          {e && (
+            <div>
+              <dt class="label"><Icon name="map-pin" size={16} />Endereço</dt>
+              <dd><address>{e.logradouro}{e.complemento && ` — ${e.complemento}`}<br />{e.bairro} · {e.cidade}/{e.uf}<br />CEP {e.cep}</address></dd>
+            </div>
+          )}
+          <div>
+            <dt class="label"><Icon name="clock" size={16} />Horários</dt>
+            <dd>{site.contato.horarios.map((h) => <span class="block">{h}</span>)}</dd>
+          </div>
+          {site.redes.length > 0 && (
+            <div>
+              <dt class="label">Redes profissionais</dt>
+              <dd class="social">
+                {site.redes.map((r) => (
+                  <a href={r.url} target="_blank" rel="noopener me"><Icon name={r.icone} size={20} />{r.nome}<span class="sr-only"> (abre em nova aba)</span></a>
+                ))}
+              </dd>
+            </div>
+          )}
+        </dl>
+        <p class="oab label" data-reveal>{site.nome} · {oabTexto}</p>
+      </div>
+
+      <div class="formcol" data-reveal style="--d: 120ms">
+        <ContactForm />
+      </div>
+    </div>
+  </section>
+
+  {e && (
+    <section class="section surface-sand map-sec" aria-label={t.mapa.rotulo}>
+      <div class="container map-grid">
+        <div class="map-info" data-reveal>
+          <p class="label">02 — {t.mapa.rotulo}</p>
+          <h2 class="map-title">{e.cidade} <em>/ {e.uf}</em></h2>
+          <address>{enderecoLinha}</address>
+          <TextLink href={mapsLink} external>{t.mapa.abrir}</TextLink>
+        </div>
+        <div class="map" data-map data-src={mapsEmbed} data-reveal style="--d: 120ms">
+          <div class="map__ph" data-map-ph>
+            <Icon name="map-pin" size={32} />
+            <p>{t.mapa.aviso}</p>
+            <Button variant="outline" data-map-load>{t.mapa.botao}</Button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
 </BaseLayout>
+
+<script>
+  const map = document.querySelector<HTMLElement>('[data-map]');
+  map?.querySelector('[data-map-load]')?.addEventListener('click', () => {
+    const iframe = document.createElement('iframe');
+    iframe.src = map.dataset.src!;
+    iframe.title = 'Mapa com a localização do escritório';
+    iframe.loading = 'lazy';
+    iframe.referrerPolicy = 'no-referrer-when-downgrade';
+    iframe.setAttribute('allowfullscreen', '');
+    map.querySelector('[data-map-ph]')!.replaceWith(iframe);
+    iframe.focus();
+  });
+</script>
+
+<style>
+  .grid { display: grid; gap: var(--s-9); align-items: start; }
+  .info { display: grid; gap: var(--s-7); justify-items: start; }
+  .channels { display: grid; gap: var(--s-5); width: 100%; }
+  .channels > div { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .channels dt { display: flex; align-items: center; gap: var(--s-2); }
+  .channels dd { font: 500 1.25rem / 1.4 var(--font-display); color: var(--navy-900); font-variant-numeric: lining-nums; }
+  .channels dd a { text-decoration: none; background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat; transition: background-size var(--dur-base) var(--ease-panel); }
+  .channels dd a:hover { background-size: 100% 1px; }
+  .channels address { font-style: normal; }
+  .block { display: block; }
+  .social { display: flex; flex-wrap: wrap; gap: var(--s-5); }
+  .social a { display: inline-flex; align-items: center; gap: var(--s-2); font-family: var(--font-sans); font-size: var(--fs-sm); background: none !important; }
+  .social :global(svg) { color: var(--gold-text); }
+  .oab { color: var(--muted); }
+
+  .map-grid { display: grid; gap: var(--s-7); align-items: center; }
+  .map-info { display: grid; gap: var(--s-4); justify-items: start; }
+  .map-title { font-size: var(--fs-h2); }
+  .map-title em { color: var(--gold-text); }
+  .map-info address { font-style: normal; color: var(--muted); max-width: 36ch; }
+  .map { aspect-ratio: 16 / 10; background: var(--ivory); border: 1px solid var(--line); overflow: hidden; }
+  .map :global(iframe) { width: 100%; height: 100%; border: 0; filter: grayscale(0.4) contrast(1.05); }
+  .map__ph {
+    height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--s-4); padding: var(--s-6); text-align: center;
+    background: repeating-linear-gradient(0deg, transparent 0 39px, var(--line) 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, var(--line) 39px 40px);
+  }
+  .map__ph :global(svg) { color: var(--gold-text); }
+  .map__ph p { max-width: 44ch; font-size: var(--fs-sm); color: var(--muted); background: var(--ivory); padding: var(--s-2) var(--s-3); }
+
+  @media (min-width: 1024px) {
+    .grid { grid-template-columns: 5fr 7fr; }
+    .info { position: sticky; top: 100px; }
+    .map-grid { grid-template-columns: 4fr 8fr; gap: var(--s-9); }
+  }
+  @media (max-width: 560px) { .map { aspect-ratio: 4 / 5; } }
+</style>
