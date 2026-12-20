@@ -1,5 +1,5 @@
 ---
-/* Serviço em linha editorial: número | nome + resumo | atividades. Separado por fios. */
+/* Serviço em cartão branco: número + ícone | nome e resumo | atividades num subcartão (referência Slate). */
 import Icon from './Icon.astro';
 import type { Servico } from '@/content/schema';
 interface Props { servico: Servico; index: number }
@@ -8,27 +8,27 @@ const n = String(index + 1).padStart(2, '0');
 ---
 
 <article class="svc" data-reveal style={`--d: ${(index % 2) * 80}ms`}>
-  <span class="label svc__n">{n}</span>
   <div class="svc__main">
-    <h3 class="svc__title"><Icon name={servico.icone} size={22} class="svc__icon" />{servico.nome}</h3>
+    <div class="svc__top">
+      <span class="svc__ico" aria-hidden="true"><Icon name={servico.icone} size={22} strokeWidth={1.5} /></span>
+      <span class="svc__n">{n}</span>
+    </div>
+    <h3 class="svc__title">{servico.nome}</h3>
     <p class="svc__text">{servico.resumo}</p>
   </div>
   <ul role="list" class="svc__list">{servico.atividades.map((a) => <li>{a}</li>)}</ul>
 </article>
 
 <style>
-  .svc {
-    display: grid; gap: var(--s-4); padding-block: var(--s-6); border-top: 1px solid var(--line);
-    grid-template-columns: 1fr;
-  }
-  .svc__title { display: flex; align-items: center; gap: var(--s-3); font-size: var(--fs-h4); }
-  .svc :global(.svc__icon) { color: var(--gold-text); flex: none; }
-  .svc__text { color: var(--muted); margin-top: var(--s-2); max-width: 46ch; }
-  .svc__list { display: grid; gap: var(--s-2); }
-  .svc__list li { position: relative; padding-left: var(--s-5); font-size: var(--fs-sm); }
-  .svc__list li::before { content: ''; position: absolute; left: 0; top: 0.8em; width: 10px; height: 1px; background: var(--gold); }
-  @media (min-width: 860px) {
-    .svc { grid-template-columns: 80px 1.2fr 1fr; gap: var(--s-6); align-items: start; }
-    .svc__n { padding-top: 0.6em; }
-  }
+  .svc { display: grid; gap: 10px; padding: 10px; background: var(--white); border-radius: var(--r-card); }
+  .svc__main { display: grid; gap: var(--s-3); align-content: start; padding: 18px 16px 14px; }
+  .svc__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s-2); }
+  .svc__ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--navy-950); color: var(--ivory); }
+  .svc__n { font: 600 0.8125rem / 1 var(--font-sans); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .svc__title { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); letter-spacing: -0.03em; }
+  .svc__text { color: var(--ink-2); max-width: 46ch; line-height: 1.55; }
+  .svc__list { display: grid; gap: 8px; align-content: center; padding: 22px 24px; background: var(--stone); border-radius: var(--r-in); }
+  .svc__list li { position: relative; padding-left: 18px; font-size: var(--fs-sm); line-height: 1.5; }
+  .svc__list li::before { content: ''; position: absolute; left: 2px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--navy-950); opacity: 0.55; }
+  @media (min-width: 860px) { .svc { grid-template-columns: 1.1fr 1fr; } }
 </style>

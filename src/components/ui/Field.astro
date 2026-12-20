@@ -34,19 +34,19 @@ const common: Record<string, any> = { id, name, required, autocomplete, placehol
 
 <style>
   .field { display: grid; gap: var(--s-2); align-content: start; }
-  .field__label { font-weight: 600; font-size: var(--fs-sm); color: var(--navy-900); }
+  .field__label { font-weight: 600; font-size: var(--fs-sm); color: var(--navy-950); }
   .req { color: var(--error); }
   .opt { font-weight: 400; color: var(--muted); }
   input, textarea {
     width: 100%; min-height: 52px; padding: var(--s-3) var(--s-4);
-    background: #fff; border: 1px solid rgb(14 26 43 / 0.28); border-radius: var(--radius);
+    background: var(--stone); border: 1px solid transparent; border-radius: 14px;
     font-size: 1rem; line-height: 1.5; color: var(--ink);
     transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
   }
   textarea { resize: vertical; min-height: 160px; }
-  input::placeholder, textarea::placeholder { color: #7a828f; }
-  input:hover, textarea:hover { border-color: rgb(14 26 43 / 0.5); }
-  input:focus-visible, textarea:focus-visible { outline: none; border-color: var(--navy-900); box-shadow: 0 0 0 3px rgb(184 149 90 / 0.45); }
+  input::placeholder, textarea::placeholder { color: #6f7783; }
+  input:hover, textarea:hover { border-color: rgb(10 19 32 / 0.22); }
+  input:focus-visible, textarea:focus-visible { outline: none; background: #fff; border-color: var(--navy-950); box-shadow: 0 0 0 3px rgb(10 19 32 / 0.12); }
   [aria-invalid='true'] { border-color: var(--error); }
   [aria-invalid='true']:focus-visible { box-shadow: 0 0 0 3px rgb(163 50 43 / 0.25); }
   .field__hint { font-size: var(--fs-label); color: var(--muted); }

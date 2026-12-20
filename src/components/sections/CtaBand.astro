@@ -1,20 +1,21 @@
 ---
-/* Chamada institucional para contato — faixa navy com arcos (linguagem do hero). */
+/* Chamada para contato — faixa escura de ponta a ponta com título grande central (referência Slate). */
 import { url } from '@/lib/url';
-import SectionHeading from '@/components/ui/SectionHeading.astro';
 import Button from '@/components/ui/Button.astro';
-import Rings from '@/components/decor/Rings.astro';
 import { whatsappUrl } from '@/lib/whatsapp';
 import { home } from '@/content/paginas';
 interface Props { numero?: string }
 const { numero = '03' } = Astro.props;
 const t = home.cta;
+const html = (l: string) => l.replace(/\*(.+?)\*/g, '<em>$1</em>');
 ---
 
 <section class="cta surface-navy" aria-label={t.rotulo}>
-  <div class="cta__rings" aria-hidden="true"><Rings /></div>
   <div class="container cta__inner">
-    <SectionHeading numero={numero} rotulo={t.rotulo} linhas={t.linhas} align="center" />
+    <p class="chip" data-reveal>{t.rotulo}<b>{numero}</b></p>
+    <h2 class="cta__title" data-reveal="rise">
+      {t.linhas.map((l) => <span class="ln"><span set:html={html(l)} /></span>)}
+    </h2>
     <p class="cta__text" data-reveal style="--d: 150ms">{t.texto}</p>
     <div class="cta__btns" data-reveal style="--d: 250ms">
       <Button href={whatsappUrl()} external variant="light" icon="message-circle">{t.botaoWhatsapp}</Button>
@@ -24,9 +25,9 @@ const t = home.cta;
 </section>
 
 <style>
-  .cta { position: relative; overflow: hidden; isolation: isolate; padding-block: clamp(96px, 14vw, 180px); }
-  .cta__rings { position: absolute; z-index: -1; left: 50%; top: 50%; width: max(1280px, 110vw); aspect-ratio: 16 / 10; translate: -50% -50%; opacity: 0.45; }
+  .cta { margin-top: clamp(64px, 9vw, 128px); padding-block: clamp(96px, 13vw, 176px) clamp(72px, 9vw, 120px); }
   .cta__inner { display: grid; justify-items: center; gap: var(--s-6); text-align: center; }
-  .cta__text { max-width: 52ch; color: rgb(250 247 241 / 0.8); font-size: var(--fs-lead); }
-  .cta__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-4); }
+  .cta__title { font-size: clamp(2.5rem, 1.2rem + 5.2vw, 6.25rem); line-height: 0.98; letter-spacing: -0.045em; max-width: 15ch; }
+  .cta__text { max-width: 50ch; color: rgb(250 247 241 / 0.72); font-size: var(--fs-lead); line-height: 1.5; }
+  .cta__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: var(--s-3); }
 </style>

@@ -212,24 +212,23 @@ const turnstileKey = !externo && temServidor ? import.meta.env.PUBLIC_TURNSTILE_
 </script>
 
 <style>
-  .cf { display: grid; gap: var(--s-5); padding: clamp(24px, 4vw, 48px); background: var(--ivory); border: 1px solid var(--line); position: relative; }
-  .cf::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: var(--gold); }
+  .cf { display: grid; gap: var(--s-5); padding: clamp(24px, 4vw, 48px); background: var(--white); border-radius: var(--r-card); position: relative; }
   .cf__head { display: grid; gap: var(--s-3); margin-bottom: var(--s-2); }
-  .cf__title { font-size: var(--fs-h3); }
-  .cf__text { color: var(--muted); }
+  .cf__title { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); }
+  .cf__text { color: var(--ink-2); }
   .cf__grid { display: grid; gap: var(--s-5); }
   .cf__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .cf__privacy { font-size: var(--fs-label); color: var(--muted); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .cf__privacy { font-size: var(--fs-label); color: var(--ink-2); padding: 14px 16px; background: var(--stone); border-radius: var(--r-in); }
   .cf__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); padding-top: var(--s-2); }
   .cf__alt { font-size: var(--fs-sm); color: var(--navy-900); text-underline-offset: 3px; }
   .cf__turnstile:empty { display: none; }
   .cf__status, .cf__nojs { scroll-margin-top: 96px; }
   .cf__status:focus { outline: none; }
-  .cf__nojs { display: none; padding: var(--s-4) var(--s-5); border-left: 2px solid currentColor; background: #fff; font-size: var(--fs-sm); }
+  .cf__nojs { display: none; padding: var(--s-4) var(--s-5); border-left: 2px solid currentColor; background: var(--stone); border-radius: 0 var(--r-in) var(--r-in) 0; font-size: var(--fs-sm); }
   .cf__nojs:target { display: block; }
   .cf__nojs--ok { color: var(--success); }
   .cf__nojs--err { color: var(--error); }
-  .cf__status :global(p) { padding: var(--s-4) var(--s-5); border-left: 2px solid currentColor; background: #fff; font-size: var(--fs-sm); }
+  .cf__status :global(p) { padding: var(--s-4) var(--s-5); border-left: 2px solid currentColor; background: var(--stone); border-radius: 0 var(--r-in) var(--r-in) 0; font-size: var(--fs-sm); }
   .cf__status :global(.cf__ok) { color: var(--success); }
   .cf__status :global(.cf__err) { color: var(--error); }
   .cf__status :global(.cf__info) { color: var(--navy-700); }

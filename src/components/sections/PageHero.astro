@@ -36,9 +36,9 @@ const { numero, titulo, tituloItalico, cantoEsq = [], cantoDir = [] } = Astro.pr
   }
   .ph__scene { position: absolute; left: 50%; top: 50%; width: calc(1280 * var(--sc)); height: calc(800 * var(--sc)); translate: -50% -42%; z-index: -1; opacity: 0.8; }
   .ph__content { text-align: center; display: grid; gap: var(--s-4); padding-inline: var(--gutter); }
-  .ph__label { color: var(--gold-light); }
-  .ph__title { color: var(--ivory); font-size: clamp(2.5rem, 1.6rem + 4vw, 4.75rem); }
-  .ph__title em { color: var(--gold-light); }
+  .ph__label { color: var(--gold-light); font: 400 var(--fs-label) / 1.35 var(--font-mono); letter-spacing: var(--tracking-mono); }
+  .ph__title { color: var(--ivory); font: 500 clamp(2.5rem, 1.6rem + 4vw, 4.75rem) / 1.08 var(--font-display); letter-spacing: -0.01em; }
+  .ph__title em { color: var(--gold-light); font-style: italic; }
   .ph__corner {
     position: absolute; bottom: var(--s-6); font: 400 var(--fs-label) / 1.35 var(--font-mono);
     letter-spacing: var(--tracking-mono); text-transform: uppercase; color: rgb(250 247 241 / 0.85);

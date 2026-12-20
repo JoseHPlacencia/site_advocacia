@@ -16,6 +16,7 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description = site.seo.descricao, overlayHeader = false, headerTransparente = false, noindex = false } = Astro.props;
+const temCapa = Astro.slots.has('capa');
 const fullTitle = title ? `${title} · ${site.nomeExibicao}` : site.seo.titulo;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const gsc = import.meta.env.PUBLIC_GSC_VERIFICATION;
@@ -54,12 +55,22 @@ const gsc = import.meta.env.PUBLIC_GSC_VERIFICATION;
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <Header transparente={headerTransparente} />
-    <main id="conteudo" class:list={{ 'main--offset': !overlayHeader }}>
-      <slot />
-    </main>
+    {temCapa ? (
+      <main id="conteudo" class="main--capa">
+        {/* Capa fixa (studio-kiln.com): fica parada enquanto o conteúdo sobe por cima */}
+        <div class="capa-fixa"><slot name="capa" /></div>
+        <slot name="sobre-capa" />
+        <div class="painel"><slot /></div>
+      </main>
+    ) : (
+      <main id="conteudo" class:list={{ 'main--offset': !overlayHeader }}>
+        <slot />
+      </main>
+    )}
     <Footer />
     <WhatsAppFloat />
     <script>
+      import '@/scripts/smooth';
       import '@/scripts/reveal';
       clearTimeout((window as any).__motionFailsafe);
     </script>
@@ -67,5 +78,13 @@ const gsc = import.meta.env.PUBLIC_GSC_VERIFICATION;
 </html>
 
 <style is:global>
-  .main--offset { padding-top: calc(56px + var(--s-4)); }
+  /* ---------- Capa fixa + painel que sobe (referência: studio-kiln.com) ---------- */
+  .capa-fixa { position: sticky; top: 0; z-index: 0; }
+  .painel {
+    position: relative; z-index: 1;
+    background: var(--stone); border-radius: var(--r-card) var(--r-card) 0 0;
+    overflow: clip; /* recorta os cantos das seções com fundo próprio */
+  }
+  .main--offset { padding-top: 124px; }
+  @media (max-width: 899px) { .main--offset { padding-top: 102px; } }
 </style>

@@ -3,7 +3,7 @@
 import { url } from '@/lib/url';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
 import AreaCard from '@/components/ui/AreaCard.astro';
-import TextLink from '@/components/ui/TextLink.astro';
+import Button from '@/components/ui/Button.astro';
 import { areas } from '@/content/areas';
 import { home } from '@/content/paginas';
 const t = home.areas;
@@ -14,7 +14,7 @@ const t = home.areas;
     <div class="container ap">
       <div class="ap__head">
         <SectionHeading numero="01" rotulo={t.rotulo} linhas={t.linhas} intro={t.intro} />
-        <TextLink href={url('/areas-de-atuacao')} class="ap__all">{t.link}</TextLink>
+        <div data-reveal style="--d: 200ms"><Button href={url('/areas-de-atuacao')} variant="outline" icon="arrow-right">{t.link}</Button></div>
       </div>
       <div class="ap__grid" data-count={areas.length}>
         {areas.map((a, i) => <AreaCard area={a} index={i} href={url(`/areas-de-atuacao#${a.slug}`)} />)}
@@ -24,9 +24,9 @@ const t = home.areas;
 )}
 
 <style>
-  .ap { display: grid; gap: var(--s-8); }
-  .ap__head { display: grid; gap: var(--s-5); align-items: end; }
-  .ap__grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .ap { display: grid; gap: clamp(40px, 5vw, 72px); }
+  .ap__head { display: grid; gap: var(--s-6); align-items: end; justify-items: start; }
+  .ap__grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
   @media (min-width: 900px) {
     .ap__head { grid-template-columns: 1fr auto; }
     .ap__grid[data-count='4'] { grid-template-columns: repeat(4, 1fr); }

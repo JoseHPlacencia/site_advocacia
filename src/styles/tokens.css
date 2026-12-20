@@ -58,3 +58,19 @@
   --error: #a3322b;
   --success: #2f6b4f;
 }
+
+/* ── Linguagem "Slate" (cartões arredondados, títulos em sans firme, botões-pílula).
+   Paleta sóbria: pedra clara, cinza quente, branco e marinho; o slate azulado é o único painel de cor. */
+:root {
+  --stone: #f4f3f0;      /* fundo das páginas */
+  --stone-2: #e9e7e2;    /* cartões cinza e painéis claros */
+  --white: #ffffff;      /* cartões principais */
+  --ink-2: #5b6573;      /* texto secundário (5,9:1 sobre pedra) */
+  --ink-3: #8a929d;      /* segunda cor dos títulos (decorativa, só em tamanhos grandes) */
+  --line-2: rgb(10 19 32 / 0.09);
+  --font-head: 'Manrope', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --r-card: clamp(22px, 2.4vw, 32px);
+  --r-in: clamp(14px, 1.6vw, 20px);
+  --r-pill: 999px;
+  --tr-head: -0.035em;
+}

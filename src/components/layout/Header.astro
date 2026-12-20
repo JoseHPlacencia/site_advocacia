@@ -1,243 +1,217 @@
 ---
 /*
- * Header global — painel sólido (linguagem da referência), fixo no topo.
- * - Desktop (≥ 1024px): monograma + nome + links + botão "Agendar".
- * - Mobile/tablet: monograma + botão de duas linhas (como na referência) que abre o menu em <dialog>.
- * - Rolagem: some ao descer e volta ao subir; ganha sombra fina quando não está no topo.
- * - Primeira visita da sessão: o painel abre do centro (clip-path), como na referência.
+ * Nav flutuante em "pílula de vidro" — mesmo formato, coloração e funcionamento da nav de hyperfocus.cc:
+ * - Pílula centralizada, a 40px do topo (20px no celular), vidro cinza translúcido rgba(198,198,198,.2) + blur(17px), raio 155px.
+ * - Marca forte à esquerda; links em cinza que escurecem no hover (0,15s) e ficam pretos na página atual.
+ * - Some ao rolar para baixo e volta ao rolar para cima (translateY, 0,2s ease-out). Entra deslizando do topo no carregamento.
+ * - Celular: marca + ícone de três linhas → camada de vidro fosco em tela cheia com os links centralizados; o ícone vira X.
+ * - Adaptação deste site: sobre seções escuras (capa, topo das páginas, faixa de chamada, rodapé) o texto fica claro,
+ *   para manter a leitura; o vidro é o mesmo.
  */
 import { url, rota } from '@/lib/url';
 import { nav } from '@/lib/nav';
-import { site, oabTexto } from '@/content/site';
-import { whatsappUrl } from '@/lib/whatsapp';
-import Icon from '@/components/ui/Icon.astro';
-import Rings from '@/components/decor/Rings.astro';
+import { site } from '@/content/site';
 
 interface Props { transparente?: boolean }
-const { transparente = false } = Astro.props;
 const atual = rota(Astro.url.pathname);
 const isAtual = (href: string) => (href === '/' ? atual === '/' : atual.startsWith(href));
+const links = nav.slice(1);
 ---
 
-<header class:list={["hdr", { "hdr--transp": transparente }]} data-hdr>
-  <nav class="hdr__panel" aria-label="Principal">
-    <a class="hdr__brand" href={url('/')} aria-label={`${site.nomeExibicao}, página inicial`}>
-      <span class="hdr__mono" aria-hidden="true">{site.monograma}</span>
-      <span class="hdr__name" aria-hidden="true">{site.nomeExibicao}</span>
-    </a>
-
-    <ul role="list" class="hdr__links">
-      {nav.slice(1).map((item) => (
-        <li><a href={url(item.href)} aria-current={isAtual(item.href) ? 'page' : undefined}>{item.label}</a></li>
+<header class="hdr" data-hdr>
+  <nav class="pill" aria-label="Principal">
+    <a class="brand" href={url('/')} aria-label={`${site.nomeExibicao}, página inicial`}>{site.nomeExibicao}</a>
+    <ul role="list" class="links">
+      {links.map((item) => (
+        <li><a href={url(item.href)} aria-current={isAtual(item.href) ? 'page' : undefined}><span>{item.label}</span></a></li>
       ))}
     </ul>
-
-    <a class="hdr__cta" href={whatsappUrl()} target="_blank" rel="noopener">
-      Agendar<span class="sr-only"> atendimento pelo WhatsApp (abre em nova aba)</span>
-    </a>
-
-    <button class="hdr__toggle" type="button" aria-haspopup="dialog" aria-controls="menu-mobile" aria-expanded="false" data-menu-open>
-      <span class="sr-only">Abrir menu</span>
+    <button class="burger" type="button" aria-haspopup="dialog" aria-controls="menu-mobile" aria-expanded="false" data-menu-open>
+      <span class="sr-only">Abrir menu</span><i aria-hidden="true"></i>
     </button>
   </nav>
 </header>
 
-<dialog class="mm" id="menu-mobile" aria-label="Menu" data-menu>
-  <div class="mm__rings" aria-hidden="true"><Rings /></div>
-  <div class="mm__top">
-    <a class="hdr__brand" href={url('/')} aria-label={`${site.nomeExibicao}, página inicial`}>
-      <span class="hdr__mono" aria-hidden="true">{site.monograma}</span>
-    </a>
-    <button class="mm__close" type="button" data-menu-close><span class="sr-only">Fechar menu</span></button>
+<dialog class="ov" id="menu-mobile" aria-label="Menu" data-menu>
+  <div class="ov__bar">
+    <div class="pill pill--menu">
+      <a class="brand" href={url('/')} aria-label={`${site.nomeExibicao}, página inicial`}>{site.nomeExibicao}</a>
+      <button class="burger is-x" type="button" data-menu-close><span class="sr-only">Fechar menu</span><i aria-hidden="true"></i></button>
+    </div>
   </div>
-
-  <ul role="list" class="mm__links">
+  <ul role="list" class="ov__links">
     {nav.map((item, i) => (
-      <li class="ln" style={`--i: ${i}`}>
-        <a href={url(item.href)} aria-current={isAtual(item.href) ? 'page' : undefined}>
-          <span class="mm__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{item.label}
-        </a>
-      </li>
+      <li style={`--i: ${i}`}><a href={url(item.href)} aria-current={isAtual(item.href) ? 'page' : undefined}>{item.label}</a></li>
     ))}
   </ul>
-
-  <div class="mm__foot">
-    <a class="mm__wa" href={whatsappUrl()} target="_blank" rel="noopener">
-      <Icon name="message-circle" size={18} strokeWidth={1.5} />WhatsApp {site.contato.whatsappExibicao}
-      <span class="sr-only">(abre em nova aba)</span>
-    </a>
-    <a href={`mailto:${site.contato.email}`}>{site.contato.email}</a>
-    <p>{oabTexto}</p>
-  </div>
 </dialog>
 
 <script>
   const hdr = document.querySelector<HTMLElement>('[data-hdr]')!;
+  const pill = hdr.querySelector<HTMLElement>('.pill')!;
   const dlg = document.querySelector<HTMLDialogElement>('[data-menu]')!;
   const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!;
   const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ESCURO = '.ct, .ph, .surface-navy, [data-nav-escuro]';
 
-  // Entrada do painel só na primeira página da sessão
+  // Entrada: desliza do topo (só na primeira página da sessão)
   if (!reduce && !sessionStorage.getItem('hdr-seen')) {
     hdr.classList.add('hdr--intro');
     sessionStorage.setItem('hdr-seen', '1');
   }
 
-  // Some ao descer, volta ao subir
-  // Só alterna classes (barato): roda direto no evento, sem depender de requestAnimationFrame.
+  // Texto claro quando a pílula está sobre uma seção escura
+  // Cálculo geométrico (não usa elementsFromPoint, que não responde durante a transição entre páginas).
+  // A pílula fica sempre a 40px do topo (20px no celular): mede-se pela posição fixa, não pela animada.
+  const painel = document.querySelector<HTMLElement>('.painel');
+  const cobre = (el: Element, y: number) => { const r = el.getBoundingClientRect(); return r.height > 0 && y >= r.top && y <= r.bottom; };
+  const tom = () => {
+    const y = parseFloat(getComputedStyle(hdr).paddingTop) + pill.offsetHeight / 2;
+    const escuros = Array.from(document.querySelectorAll(ESCURO)).filter((el) => !hdr.contains(el));
+    // O painel que sobe fica por cima da capa: se ele está atrás da pílula, só contam as seções dentro dele
+    const claro = painel && cobre(painel, y)
+      ? escuros.some((el) => painel.contains(el) && cobre(el, y))
+      : escuros.some((el) => !painel?.contains(el) && cobre(el, y));
+    hdr.classList.toggle('hdr--claro', claro);
+  };
+
+  // Headroom: some ao descer, volta ao subir
   let lastY = scrollY;
   const onScroll = () => {
     const y = Math.max(0, scrollY);
-    if (Math.abs(y - lastY) < 4 && y > 24) return; // ignora micro-rolagens
-    hdr.classList.toggle('hdr--scrolled', y > 24);
-    hdr.classList.toggle('hdr--hidden', y > 320 && y > lastY && !dlg.open && !hdr.contains(document.activeElement));
-    lastY = y;
+    if (Math.abs(y - lastY) > 4 || y < 10) {
+      const descendo = y > lastY;
+      hdr.classList.toggle('hdr--off', descendo && y > 140 && !dlg.open && !hdr.contains(document.activeElement));
+      lastY = y;
+    }
+    tom();
   };
   addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', tom);
+  addEventListener('load', tom);
+  addEventListener('pageshow', tom); // volta pelo histórico (cache do navegador)
+  requestAnimationFrame(tom);
   onScroll();
-  hdr.addEventListener('focusin', () => hdr.classList.remove('hdr--hidden'));
+  hdr.addEventListener('focusin', () => hdr.classList.remove('hdr--off'));
 
-  // Menu mobile: <dialog> modal → foco preso, Esc fecha, fundo inerte
+  // Menu: <dialog> modal (foco preso, Esc fecha)
   const open = () => {
+    window.__lenis?.stop();
     dlg.showModal();
     document.documentElement.classList.add('menu-open');
     openBtn.setAttribute('aria-expanded', 'true');
-    requestAnimationFrame(() => dlg.classList.add('is-open'));
+    void dlg.offsetWidth; // força o estado inicial antes da transição
+    dlg.classList.add('is-open');
   };
   const close = () => {
     dlg.classList.remove('is-open');
     openBtn.setAttribute('aria-expanded', 'false');
     document.documentElement.classList.remove('menu-open');
+    window.__lenis?.start();
     const done = () => { dlg.close(); openBtn.focus(); };
-    reduce ? done() : setTimeout(done, 320);
+    reduce ? done() : setTimeout(done, 300);
   };
   openBtn.addEventListener('click', open);
   closeBtn.addEventListener('click', close);
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  dlg.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { if (!a.target) dlg.classList.remove('is-open'); }));
-  matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches && dlg.open) close(); });
+  matchMedia('(min-width: 900px)').addEventListener('change', (m) => { if (m.matches && dlg.open) close(); });
 </script>
 
 <style>
   .hdr {
-    position: fixed; inset: 0 0 auto; z-index: 50;
-    padding: max(var(--s-4), env(safe-area-inset-top)) var(--gutter) 0;
-    transition: translate 450ms var(--ease-panel);
-    pointer-events: none;
+    --glass: rgb(198 198 198 / 0.2);
+    --ink: #000;
+    --ink-2: #6b6b6b; /* cinza dos links (o #a1a1a1 da referência não passa no contraste sobre fundo claro) */
+    position: fixed; inset: 0 0 auto; z-index: 50; pointer-events: none;
+    display: flex; justify-content: center;
+    padding: max(40px, env(safe-area-inset-top)) var(--gutter) 0;
+    transition: translate 0.2s ease-out;
   }
-  .hdr--hidden { translate: 0 calc(-100% - 8px); }
-  .hdr__panel {
+  .hdr--off { translate: 0 -100%; }
+  .hdr--claro { --ink: #fff; --ink-2: rgb(255 255 255 / 0.66); }
+  .hdr--intro .pill { animation: hdr-in 700ms cubic-bezier(0.23, 1, 0.32, 1) 250ms both; }
+  @keyframes hdr-in { from { translate: 0 calc(-100% - 60px); } }
+
+  .pill {
     pointer-events: auto;
-    max-width: var(--max-w); margin-inline: auto; height: 56px;
-    display: flex; align-items: center; gap: var(--s-6);
-    background: var(--navy-950); color: var(--ivory);
-    padding: 0 0 0 var(--s-4);
-    transition: box-shadow var(--dur-base);
+    display: flex; align-items: center;
+    height: 60px; padding: 10px 10px 9px 22px; border-radius: 155px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(17px); backdrop-filter: blur(17px);
+    font-family: var(--font-sans);
   }
-  .hdr--scrolled .hdr__panel { box-shadow: 0 10px 30px -18px rgb(10 19 32 / 0.6); }
 
-  /* Variante transparente (capa com foto): sem painel no topo; volta ao painel ao rolar */
-  .hdr__panel { transition: box-shadow var(--dur-base), background var(--dur-base) var(--ease-settle); }
-  .hdr--transp:not(.hdr--scrolled) .hdr__panel { background: transparent; padding-left: 0; }
-  .hdr--transp:not(.hdr--scrolled) .hdr__cta {
-    align-self: center; height: 40px; padding-inline: var(--s-5); border-radius: 999px;
-    background: transparent; color: var(--ivory); border: 1px solid rgb(250 247 241 / 0.6);
+  .brand {
+    padding: 0 20px 0 6px; color: var(--ink); text-decoration: none; white-space: nowrap;
+    font: 800 1.5rem / 1 var(--font-sans); letter-spacing: -0.045em; text-transform: uppercase;
+    transition: color 0.2s ease;
   }
-  .hdr--transp:not(.hdr--scrolled) .hdr__cta:hover { background: var(--ivory); color: var(--navy-950); }
-  .hdr--transp:not(.hdr--scrolled) .hdr__cta:focus-visible { outline-color: var(--ivory); outline-offset: 3px; }
-  .hdr--transp.hdr--intro .hdr__panel { animation: none; }
-  .hdr--intro .hdr__panel { animation: hdr-wipe 800ms var(--ease-panel) 150ms both; }
-  .hdr--intro .hdr__panel > * { animation: hdr-fade 600ms var(--ease-settle) 650ms both; }
-  @keyframes hdr-wipe { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
-  @keyframes hdr-fade { from { opacity: 0; translate: 0 35%; } to { opacity: 1; translate: 0 0; } }
 
-  .hdr__brand { display: flex; align-items: center; gap: var(--s-3); text-decoration: none; margin-right: auto; padding-block: var(--s-2); }
-  .hdr__mono { font: 600 1.875rem / 1 var(--font-display); color: var(--gold-light); translate: 0 -2px; }
-  .hdr__name, .hdr__links a, .hdr__cta {
-    font: 400 var(--fs-label) / 1 var(--font-mono); letter-spacing: var(--tracking-mono); text-transform: uppercase;
+  .links { display: flex; align-items: center; padding: 2px 16px 2px 18px; }
+  .links a { display: block; padding: 8px 13px; border-radius: 21px; text-decoration: none; }
+  .links span {
+    font-size: 1rem; font-weight: 500; letter-spacing: -0.3px; line-height: 1.3; white-space: nowrap;
+    color: var(--ink-2); transition: color 0.3s ease-out;
   }
-  .hdr__name { padding-left: var(--s-3); border-left: 1px solid rgb(250 247 241 / 0.2); }
+  .links a:hover span { color: var(--ink); transition-duration: 0.15s; }
+  .links a[aria-current='page'] span { color: var(--ink); }
+  .links a:focus-visible, .brand:focus-visible, .burger:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-  .hdr__links { display: flex; gap: var(--s-6); }
-  .hdr__links a { position: relative; text-decoration: none; padding-block: var(--s-3); color: rgb(250 247 241 / 0.85); transition: color var(--dur-fast); }
-  .hdr__links a::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: var(--gold-light);
-    scale: 0 1; transform-origin: right; transition: scale var(--dur-base) var(--ease-panel);
+  /* Ícone de três linhas → X */
+  .burger { position: relative; width: 44px; height: 44px; flex: none; margin-left: auto; color: var(--ink); }
+  .burger i, .burger i::before, .burger i::after {
+    position: absolute; left: 50%; width: 24px; height: 2px; margin-left: -12px; background: currentColor;
+    transition: rotate 0.25s cubic-bezier(0.23, 1, 0.32, 1), translate 0.25s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.15s ease;
   }
-  .hdr__links a:hover { color: var(--ivory); }
-  .hdr__links a:hover::after, .hdr__links a[aria-current='page']::after { scale: 1 1; transform-origin: left; }
-  .hdr__links a[aria-current='page'] { color: var(--ivory); }
+  .burger i { top: 50%; margin-top: -1px; }
+  .burger i::before, .burger i::after { content: ''; left: 0; margin-left: 0; }
+  .burger i::before { translate: 0 -6px; }
+  .burger i::after { translate: 0 6px; }
+  .burger.is-x i { background: transparent; }
+  .burger.is-x i::before { translate: 0 0; rotate: 45deg; }
+  .burger.is-x i::after { translate: 0 0; rotate: -45deg; }
 
-  .hdr__cta {
-    align-self: stretch; display: flex; align-items: center; padding-inline: var(--s-6);
-    background: var(--gold-light); color: var(--navy-950); text-decoration: none;
-    transition: background var(--dur-fast);
+  @media (max-width: 899px) {
+    .hdr { padding-top: max(20px, env(safe-area-inset-top)); padding-inline: 35px; }
+    .hdr .pill { width: 100%; max-width: 420px; height: 62px; padding: 0 9px 0 22px; }
+    .links { display: none; }
+    .brand { padding: 0; }
   }
-  .hdr__cta:hover { background: var(--ivory); }
-  .hdr :focus-visible, .mm :focus-visible { outline-color: var(--ivory); }
-  .hdr__cta:focus-visible { outline-offset: -4px; outline-color: var(--navy-950); }
+  @media (min-width: 900px) { .burger { display: none; } }
 
-  /* Botão de duas linhas da referência → vira X no menu */
-  .hdr__toggle, .mm__close { position: relative; width: 56px; height: 56px; flex: none; }
-  .hdr__toggle::before, .hdr__toggle::after, .mm__close::before, .mm__close::after {
-    content: ''; position: absolute; left: 50%; top: 50%; width: 20px; height: 1px; background: var(--ivory);
-    transition: translate var(--dur-base) var(--ease-panel), rotate var(--dur-base) var(--ease-panel);
-  }
-  .hdr__toggle::before { translate: -50% -4px; }
-  .hdr__toggle::after { translate: -50% 4px; }
-  .mm__close::before { translate: -50% 0; rotate: 45deg; }
-  .mm__close::after { translate: -50% 0; rotate: -45deg; }
-  .hdr__toggle:hover::before { translate: -50% -5px; }
-  .hdr__toggle:hover::after { translate: -50% 5px; }
-
-  @media (max-width: 1023px) {
-    .hdr__links, .hdr__cta { display: none; }
-    .hdr__panel { padding-right: 0; }
-  }
-  @media (min-width: 1024px) { .hdr__toggle { display: none; } }
-  @media (max-width: 420px) { .hdr__name { display: none; } }
-
-  /* ---------- Menu mobile ---------- */
-  .mm {
-    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
-    margin: 0; border: 0; padding: max(var(--s-4), env(safe-area-inset-top)) var(--gutter) max(var(--s-6), env(safe-area-inset-bottom));
-    background: var(--navy-950); color: var(--ivory); overflow: hidden auto;
+  /* ---------- Camada do menu (vidro fosco em tela cheia) ---------- */
+  .ov {
+    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0;
+    background: rgb(214 214 214 / 0.62);
+    -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px);
+    color: #1f1f1f; overflow: hidden auto;
     display: none; flex-direction: column;
-    clip-path: inset(0 0 100% 0); transition: clip-path 320ms var(--ease-panel);
+    opacity: 0; transition: opacity 0.3s ease;
   }
-  .mm[open] { display: flex; }
-  .mm.is-open { clip-path: inset(0 0 0 0); transition-duration: 600ms; }
-  .mm::backdrop { background: transparent; }
-  .mm__rings { position: absolute; inset: auto -40% -10% -40%; height: 70%; opacity: 0.35; pointer-events: none; }
-  .mm__top { position: relative; display: flex; align-items: center; height: 56px; padding-left: var(--s-4); }
-  .mm__links { position: relative; display: grid; gap: var(--s-2); margin-block: auto; padding-block: var(--s-7); }
-  .mm__links .ln { overflow: hidden; }
-  .mm__links a {
-    display: flex; align-items: baseline; gap: var(--s-4); padding-block: var(--s-2);
-    font: 500 clamp(2.25rem, 9vw, 3.25rem) / 1.1 var(--font-display); text-decoration: none;
-    translate: 0 105%; transition: translate 700ms var(--ease-rise), color var(--dur-fast);
-    transition-delay: calc(150ms + var(--i) * 60ms), 0ms;
+  .ov[open] { display: flex; }
+  .ov.is-open { opacity: 1; }
+  .ov::backdrop { background: transparent; }
+  .ov__bar { display: flex; justify-content: center; padding: max(20px, env(safe-area-inset-top)) 35px 0; }
+  .pill--menu { width: 100%; max-width: 420px; height: 62px; padding: 0 9px 0 22px; background: rgb(198 198 198 / 0.2); --ink: #000; }
+  .pill--menu .brand { padding: 0; }
+  .ov__links { margin-block: auto; padding-block: 48px; display: grid; justify-items: center; text-align: center; }
+  .ov__links a {
+    display: block; padding: 6px 16px; color: #1f1f1f; text-decoration: none;
+    font: 400 1.75rem / 1.5 var(--font-sans); letter-spacing: -1.6px;
+    opacity: 0; translate: 0 12px;
+    transition: opacity 0.35s ease, translate 0.45s cubic-bezier(0.23, 1, 0.32, 1), color 0.15s ease;
+    transition-delay: calc(80ms + var(--i) * 45ms);
   }
-  .mm.is-open .mm__links a { translate: 0 0; }
-  .mm__links a[aria-current='page'] { color: var(--gold-light); font-style: italic; }
-  .mm__links a:hover { color: var(--gold-light); }
-  .mm__n { font: 400 var(--fs-label) / 1 var(--font-mono); color: var(--gold-light); min-width: 2ch; }
-  .mm__foot {
-    position: relative; display: grid; gap: var(--s-3); padding-top: var(--s-5); border-top: 1px solid rgb(250 247 241 / 0.15);
-    font: 400 var(--fs-label) / 1.4 var(--font-mono); letter-spacing: var(--tracking-mono); text-transform: uppercase;
-    opacity: 0; transition: opacity 500ms var(--ease-settle) 450ms;
-  }
-  .mm.is-open .mm__foot { opacity: 1; }
-  .mm__foot a { text-decoration: none; color: rgb(250 247 241 / 0.85); padding-block: var(--s-2); }
-  .mm__foot p { color: rgb(250 247 241 / 0.6); }
-  .mm__wa { display: inline-flex; align-items: center; gap: var(--s-3); color: var(--ivory) !important; }
+  .ov.is-open .ov__links a { opacity: 1; translate: 0 0; }
+  .ov__links a:hover { color: #000; }
+  .ov__links a[aria-current='page'] { color: #000; font-weight: 600; }
+  .ov :focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 
   :global(html.menu-open) { overflow: hidden; }
 
   @media (prefers-reduced-motion: reduce) {
-    .mm, .mm__links a, .mm__foot { transition: none !important; }
-    .mm__links a { translate: 0 0; }
-    .mm__foot { opacity: 1; }
+    .hdr, .ov, .ov__links a, .burger i, .burger i::before, .burger i::after { transition: none !important; }
+    .ov__links a { opacity: 1; translate: 0 0; }
   }
 </style>

@@ -1,0 +1,115 @@
+---
+/*
+ * Capa da Home — uma única imagem em tela cheia, fixa (sticky) enquanto a página rola por cima (studio-kiln.com).
+ * "Dra. Miranda" fica ATRÁS da cabeça dela: três camadas alinhadas na mesma caixa
+ *   1. foto inteira  2. nome  3. a mesma foto só com ela recortada (fundo transparente acima do sofá).
+ * A caixa imita object-fit: cover ancorado no topo, então as camadas casam em qualquer tela.
+ * A foto escurece aos poucos conforme o texto da capa sobe sobre ela.
+ */
+import { Picture, Image } from 'astro:assets';
+import foto from '@/assets/capa-miranda.webp';
+import recorte from '@/assets/capa-miranda-recorte.webp';
+import { site } from '@/content/site';
+
+const larguras = [640, 960, 1280, 1672];
+const tamanhos = '(max-aspect-ratio: 1672/941) calc(100svh * 1.777), 100vw';
+---
+
+<div class="cf" data-capa-foto>
+  <div class="cf__caixa">
+    <Picture
+      src={foto}
+      formats={['avif', 'webp']}
+      widths={larguras}
+      sizes={tamanhos}
+      alt={`${site.nomeExibicao}, advogada, sentada em um sofá de couro`}
+      loading="eager"
+      fetchpriority="high"
+      draggable="false"
+      class="cf__img"
+    />
+    <h1 class="cf__nome">
+      <span class="cf__l1">Dra.</span> <span class="cf__l2">{site.nomeExibicao}</span><span class="sr-only">, advogada</span>
+    </h1>
+    <Image
+      src={recorte}
+      format="webp"
+      widths={larguras}
+      sizes={tamanhos}
+      alt=""
+      loading="eager"
+      draggable="false"
+      class="cf__img cf__recorte"
+      aria-hidden="true"
+    />
+  </div>
+  <p class="cf__dica" aria-hidden="true"><span>Role</span><i></i></p>
+</div>
+
+<script>
+  const cf = document.querySelector<HTMLElement>('[data-capa-foto]');
+  if (cf) {
+    const set = () => cf.style.setProperty('--p', String(Math.min(1, Math.max(0, scrollY / innerHeight))));
+    addEventListener('scroll', set, { passive: true });
+    addEventListener('resize', set);
+    set();
+  }
+</script>
+
+<style>
+  .cf {
+    position: relative; height: 100svh; min-height: 560px; overflow: hidden;
+    background: #f3f1f2; color: var(--ivory); --p: 0;
+    --desce: 20cqh; /* quanto a foto desce; o nome compensa e fica na mesma altura */
+    container-type: size;
+  }
+  /* Caixa com a proporção da foto (1672 × 941) cobrindo a tela, ancorada no topo e centralizada */
+  .cf__caixa {
+    position: absolute; top: var(--desce); left: 50%; translate: -50% 0;
+    width: max(100cqw, 100cqh * 1672 / 941); height: max(100cqh, 100cqw * 941 / 1672);
+    container-type: inline-size;
+  }
+  .cf__caixa :global(picture) { position: absolute; inset: 0; display: block; }
+  .cf__caixa :global(.cf__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+  .cf__caixa :global(.cf__recorte) { z-index: 2; pointer-events: none; }
+
+  /* Nome atrás da cabeça: centro horizontal da foto, à altura dos olhos */
+  .cf__nome {
+    position: absolute; z-index: 1; left: 50%; top: calc(23% - var(--desce)); translate: -50% -50%;
+    font: 500 min(14.5cqw, 25vw) / 0.86 var(--font-display); letter-spacing: -0.025em;
+    color: var(--navy-950); white-space: nowrap; text-align: center;
+  }
+
+  /* Véu que cresce com a rolagem (leitura do texto que sobe) — por cima de tudo */
+  .cf::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: rgb(14 18 26 / 0.8); opacity: var(--p); }
+
+  .cf__dica {
+    position: absolute; z-index: 4; left: 50%; bottom: max(var(--s-6), env(safe-area-inset-bottom)); translate: -50% 0;
+    display: grid; justify-items: center; gap: var(--s-2);
+    font: 400 0.75rem / 1 var(--font-mono); letter-spacing: var(--tracking-mono); text-transform: uppercase;
+    color: rgb(250 247 241 / 0.9); opacity: calc(1 - var(--p) * 4);
+  }
+  .cf__dica i { width: 1px; height: 36px; background: rgb(250 247 241 / 0.5); overflow: hidden; position: relative; }
+  .cf__dica i::after { content: ''; position: absolute; inset: 0; background: var(--ivory); translate: 0 -100%; }
+
+  /* Entrada: a foto assenta e o nome sobe atrás dela */
+  :global(.motion) .cf__caixa { animation: cf-assenta 1800ms var(--ease-settle) both; }
+  :global(.motion) .cf__nome { animation: cf-nome 1300ms var(--ease-rise) 350ms both; }
+  :global(.motion) .cf__dica { animation: cf-entra 900ms var(--ease-rise) 1100ms both; }
+  :global(.motion) .cf__dica i::after { animation: cf-linha 2s var(--ease-panel) 1.8s infinite; }
+  @keyframes cf-assenta { from { opacity: 0; scale: 1.04; } }
+  @keyframes cf-nome { from { opacity: 0; translate: -50% -20%; } }
+  @keyframes cf-entra { from { opacity: 0; translate: -50% 10px; } }
+  @keyframes cf-linha { 0% { translate: 0 -100%; } 50% { translate: 0 0; } 100% { translate: 0 100%; } }
+
+  /* Celular (retrato): nome em duas linhas, para caber na largura */
+  @media (max-aspect-ratio: 4/5) {
+    /* A foto ocupa a parte de baixo; a parede (cor única) continua para cima sem emenda */
+    .cf { --desce: 0px; } /* no celular o nome já encosta no cabelo: a foto fica onde estava */
+    .cf__caixa { top: auto; bottom: calc(-1 * var(--desce)); height: 75cqh; width: calc(75cqh * 1672 / 941); }
+    .cf__l1, .cf__l2 { display: block; }
+    /* "Miranda" encosta no alto do cabelo e passa por trás dele */
+    .cf__nome { font-size: min(26vw, 13cqh); line-height: 0.82; top: calc(4% - var(--desce)); translate: -50% -78%; }
+    @keyframes cf-nome { from { opacity: 0; translate: -50% -40%; } }
+  }
+</style>

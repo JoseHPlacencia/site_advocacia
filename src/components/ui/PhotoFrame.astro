@@ -1,6 +1,6 @@
 ---
 /*
- * Moldura de foto com cantos dourados (assinatura visual).
+ * Moldura de foto: cartão branco arredondado com a imagem num quadro interno (referência Slate).
  * Sem `src`: mostra espaço reservado com monograma — nunca foto de banco de pessoa real.
  */
 import { Image } from 'astro:assets';
@@ -22,16 +22,14 @@ const { src, alt = '', ratio = '4 / 5', caption, tone = 'slate', priority = fals
       </div>
     )}
   </div>
-  <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
-  <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
   </div>
   {caption && <figcaption class="label">{caption}</figcaption>}
 </figure>
 
 <style>
   .frame { margin: 0; }
-  .frame__box { position: relative; padding: 14px; }
-  .frame__media { aspect-ratio: var(--ratio); overflow: hidden; background: var(--slate); }
+  .frame__box { position: relative; padding: 10px; background: var(--white); border-radius: var(--r-card); }
+  .frame__media { aspect-ratio: var(--ratio); overflow: hidden; background: var(--slate); border-radius: var(--r-in); }
   .frame__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .frame--sand .frame__media { background: var(--sand); }
   .frame__ph {
@@ -46,10 +44,6 @@ const { src, alt = '', ratio = '4 / 5', caption, tone = 'slate', priority = fals
     letter-spacing: 0.12em; text-transform: uppercase; color: rgb(250 247 241 / 0.7);
   }
   .frame--sand .frame__ph small { color: var(--muted); }
-  .corner { position: absolute; width: 28px; height: 28px; border: 0 solid var(--gold); }
-  .tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
-  .tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
-  .bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
-  .br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
   figcaption { margin-top: var(--s-3); padding-left: 14px; }
+  .frame__media :global(img) { object-position: var(--pos, 50% 50%); }
 </style>

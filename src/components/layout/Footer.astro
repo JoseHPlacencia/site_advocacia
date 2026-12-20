@@ -8,98 +8,101 @@ import { site, oabTexto } from '@/content/site';
 import { nav } from '@/lib/nav';
 import { whatsappUrl } from '@/lib/whatsapp';
 import Icon from '@/components/ui/Icon.astro';
-import Rings from '@/components/decor/Rings.astro';
 
 const ano = new Date().getFullYear();
 const e = site.endereco;
 const modalidades = site.contato.modalidades.map((m) => (m === 'online' ? 'online' : 'presencial')).join(' e ');
 ---
 
-<footer class="ft surface-navy" data-footer>
-  <div class="ft__rings" aria-hidden="true"><Rings /></div>
+<footer class="ft" data-footer>
+  <div class="ft__card">
+    <div class="ft__top">
+      <div class="ft__brand" data-reveal>
+        <p class="ft__name">{site.nomeExibicao}</p>
+        {site.nome !== site.nomeExibicao && <p class="ft__full">{site.nome}</p>}
+        <p class="label">Advogada · {oabTexto}</p>
+        <p class="ft__desc">{site.descricao}</p>
+      </div>
 
-  <div class="container ft__top">
-    <div class="ft__brand" data-reveal>
-      <p class="ft__mono" aria-hidden="true">{site.monograma}</p>
-      <p class="ft__name">{site.nome}</p>
-      <p class="label">Advogada · {oabTexto}</p>
-      <p class="ft__desc">{site.descricao}</p>
-    </div>
+      <nav class="ft__col" aria-label="Rodapé" data-reveal style="--d: 80ms">
+        <h2 class="ft__h">Navegação</h2>
+        <ul role="list">{nav.map((i) => <li><a href={url(i.href)}>{i.label}</a></li>)}</ul>
+      </nav>
 
-    <nav class="ft__col" aria-label="Rodapé" data-reveal style="--d: 80ms">
-      <h2 class="label">Navegação</h2>
-      <ul role="list">{nav.map((i) => <li><a href={url(i.href)}>{i.label}</a></li>)}</ul>
-    </nav>
-
-    <div class="ft__col" data-reveal style="--d: 160ms">
-      <h2 class="label">Contato</h2>
-      <ul role="list" class="ft__contact">
-        <li>
-          <Icon name="message-circle" size={18} />
-          <a href={whatsappUrl()} target="_blank" rel="noopener">{site.contato.whatsappExibicao}<span class="sr-only"> no WhatsApp (abre em nova aba)</span></a>
-        </li>
-        <li><Icon name="mail" size={18} /><a href={`mailto:${site.contato.email}`}>{site.contato.email}</a></li>
-        {e && (
+      <div class="ft__col" data-reveal style="--d: 160ms">
+        <h2 class="ft__h">Contato</h2>
+        <ul role="list" class="ft__contact">
           <li>
-            <Icon name="map-pin" size={18} />
-            <address>{e.logradouro}{e.complemento && ` — ${e.complemento}`}<br />{e.bairro} · {e.cidade}/{e.uf}</address>
+            <Icon name="message-circle" size={18} />
+            <a href={whatsappUrl()} target="_blank" rel="noopener">{site.contato.whatsappExibicao}<span class="sr-only"> no WhatsApp (abre em nova aba)</span></a>
           </li>
-        )}
-        <li><Icon name="clock" size={18} /><span>{site.contato.horarios.join(' · ')}<br />Atendimento {modalidades}</span></li>
-      </ul>
-    </div>
-
-    {site.redes.length > 0 && (
-      <div class="ft__col" data-reveal style="--d: 240ms">
-        <h2 class="label">Redes</h2>
-        <ul role="list" class="ft__social">
-          {site.redes.map((r) => (
+          <li><Icon name="mail" size={18} /><a href={`mailto:${site.contato.email}`}>{site.contato.email}</a></li>
+          {e && (
             <li>
-              <a href={r.url} target="_blank" rel="noopener me">
-                <Icon name={r.icone} size={20} />{r.nome}<span class="sr-only"> (abre em nova aba)</span>
-              </a>
+              <Icon name="map-pin" size={18} />
+              <address>{e.logradouro}{e.complemento && ` — ${e.complemento}`}<br />{e.bairro} · {e.cidade}/{e.uf}</address>
             </li>
-          ))}
+          )}
+          <li><Icon name="clock" size={18} /><span>{site.contato.horarios.join(' · ')}<br />Atendimento {modalidades}</span></li>
         </ul>
       </div>
-    )}
-  </div>
 
-  <div class="container ft__bottom">
-    <p>© {ano} {site.nome} · {oabTexto}</p>
-    <p class="ft__notice">Conteúdo de caráter exclusivamente informativo, em conformidade com o Código de Ética e Disciplina da OAB e o Provimento nº 205/2021 do CFOAB.</p>
-    <a href={url('/politica-de-privacidade')}>Política de privacidade</a>
+      {site.redes.length > 0 && (
+        <div class="ft__col" data-reveal style="--d: 240ms">
+          <h2 class="ft__h">Redes</h2>
+          <ul role="list" class="ft__social">
+            {site.redes.map((r) => (
+              <li>
+                <a href={r.url} target="_blank" rel="noopener me" aria-label={`${r.nome} (abre em nova aba)`}>
+                  <Icon name={r.icone} size={18} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+
+    <div class="ft__bottom">
+      <p>© {ano} {site.nome} · {oabTexto}</p>
+      <p class="ft__notice">Conteúdo de caráter exclusivamente informativo, em conformidade com o Código de Ética e Disciplina da OAB e o Provimento nº 205/2021 do CFOAB.</p>
+      <a href={url('/politica-de-privacidade')}>Política de privacidade</a>
+    </div>
   </div>
 </footer>
 
 <style>
-  .ft { position: relative; overflow: hidden; isolation: isolate; padding-block: var(--s-10) var(--s-6); }
-  .ft__rings { position: absolute; z-index: -1; width: 1280px; height: 800px; right: -520px; bottom: -380px; opacity: 0.18; pointer-events: none; }
+  /* Rodapé da referência Slate: cartão branco arredondado "flutuando" sobre o fundo escuro */
+  .ft { background: var(--navy-950); padding: clamp(8px, 1.4vw, 20px); }
+  .ft__card { background: var(--white); color: var(--ink); border-radius: var(--r-card); padding: clamp(32px, 5vw, 72px) clamp(24px, 5vw, 72px) clamp(24px, 3vw, 36px); }
   .ft__top { display: grid; gap: var(--s-8); grid-template-columns: 1fr; }
-  .ft__mono { font: 600 3rem / 1 var(--font-display); color: var(--gold-light); margin-bottom: var(--s-4); }
-  .ft__name { font: 500 var(--fs-h4) / 1.2 var(--font-display); margin-bottom: var(--s-2); }
-  .ft__desc { margin-top: var(--s-4); max-width: 38ch; color: rgb(250 247 241 / 0.75); font-size: var(--fs-sm); }
-  .ft__col h2 { margin-bottom: var(--s-5); }
-  .ft__col ul { display: grid; gap: var(--s-3); }
-  .ft a { text-decoration: none; color: rgb(250 247 241 / 0.88); transition: color var(--dur-fast); }
-  .ft a:hover { color: var(--gold-light); }
+  .ft__name { font: 800 1.375rem / 1 var(--font-sans); letter-spacing: -0.045em; text-transform: uppercase; color: #000; }
+  .ft__full { margin-top: var(--s-4); font-weight: 600; color: var(--navy-950); }
+  .ft__brand .label { margin-top: var(--s-3); }
+  .ft__desc { margin-top: var(--s-4); max-width: 40ch; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
+  .ft__h { font: 600 0.9375rem / 1.2 var(--font-sans); letter-spacing: -0.01em; color: var(--navy-950); margin-bottom: var(--s-4); }
+  .ft__col ul { display: grid; gap: 10px; }
+  .ft a { text-decoration: none; color: var(--ink-2); transition: color var(--dur-fast); }
+  .ft a:hover { color: var(--navy-950); }
   .ft__col li { font-size: var(--fs-sm); }
   .ft__col li a { display: inline-block; padding-block: 2px; }
-  .ft__contact li { display: grid; grid-template-columns: 18px 1fr; gap: var(--s-3); align-items: start; color: rgb(250 247 241 / 0.88); }
-  .ft__contact :global(svg) { color: var(--gold-light); margin-top: 3px; }
+  .ft__contact li { display: grid; grid-template-columns: 18px 1fr; gap: var(--s-3); align-items: start; color: var(--ink-2); }
+  .ft__contact :global(svg) { color: var(--navy-950); margin-top: 3px; }
   .ft__contact address { font-style: normal; }
-  .ft__col .ft__social a { display: inline-flex; align-items: center; gap: var(--s-3); }
-  .ft__social :global(svg) { color: var(--gold-light); }
+  .ft__social { display: flex !important; gap: 8px !important; }
+  .ft__col .ft__social a {
+    display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%;
+    background: var(--stone); color: var(--navy-950); transition: background-color var(--dur-fast);
+  }
+  .ft__col .ft__social a:hover { background: var(--stone-2); }
   .ft__bottom {
     display: grid; gap: var(--s-3); margin-top: var(--s-9); padding-top: var(--s-5);
-    border-top: 1px solid rgb(250 247 241 / 0.14);
-    font: 400 0.75rem / 1.5 var(--font-mono); letter-spacing: var(--tracking-mono); text-transform: uppercase;
-    color: rgb(250 247 241 / 0.65);
+    border-top: 1px solid var(--line-2); font-size: 0.8125rem; line-height: 1.5; color: var(--ink-2);
   }
-  .ft__notice { text-transform: none; font-family: var(--font-sans); letter-spacing: 0; max-width: 70ch; }
+  .ft__notice { max-width: 70ch; }
   @media (min-width: 700px) { .ft__top { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1024px) {
-    .ft__top { grid-template-columns: 1.4fr 0.8fr 1.3fr 0.7fr; gap: var(--s-7); }
+    .ft__top { grid-template-columns: 1.5fr 0.8fr 1.3fr 0.6fr; gap: var(--s-7); }
     .ft__bottom { grid-template-columns: auto 1fr auto; align-items: start; gap: var(--s-7); }
   }
 </style>

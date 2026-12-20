@@ -15,7 +15,7 @@ const id = `f-${name}`;
   .check { display: grid; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-3); align-items: start; }
   input {
     appearance: none; width: 22px; height: 22px; margin: 2px 0 0; display: grid; place-items: center;
-    border: 1px solid rgb(14 26 43 / 0.4); background: #fff; cursor: pointer; border-radius: var(--radius);
+    border: 1px solid rgb(10 19 32 / 0.4); background: #fff; cursor: pointer; border-radius: 6px;
   }
   input::after {
     content: ''; width: 11px; height: 6px; border: solid var(--ivory); border-width: 0 0 1.5px 1.5px;
@@ -23,7 +23,7 @@ const id = `f-${name}`;
   }
   input:checked { background: var(--navy-900); border-color: var(--navy-900); }
   input:checked::after { scale: 1; }
-  input:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  input:focus-visible { outline: 2px solid var(--navy-950); outline-offset: 3px; }
   input[aria-invalid='true'] { border-color: var(--error); }
   label { font-size: var(--fs-sm); color: var(--ink); cursor: pointer; padding-block: 2px; }
   label :global(a) { color: var(--navy-900); text-underline-offset: 3px; }

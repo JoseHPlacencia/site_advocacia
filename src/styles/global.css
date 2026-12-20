@@ -4,40 +4,60 @@
 @import '@fontsource/manrope/400.css';
 @import '@fontsource/manrope/500.css';
 @import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/800.css';
 @import '@fontsource/roboto-mono/400.css';
 @import './tokens.css';
 @import './reset.css';
 @import './motion.css';
 
-html { background: var(--ivory); color: var(--ink); scroll-behavior: smooth; }
+html { background: var(--stone); color: var(--ink); scroll-behavior: smooth; }
+/* Lenis (rolagem suave): ele cuida da suavidade, então o CSS não pode suavizar junto */
+html.lenis { scroll-behavior: auto; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: clip; }
 body {
   font: 400 var(--fs-body) / var(--lh-body) var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.08; letter-spacing: -0.01em; color: var(--navy-900); }
+/* Títulos: sans firme e compacta (linguagem da referência Slate). A serifada fica só na capa. */
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; line-height: 1.06; letter-spacing: var(--tr-head); color: var(--navy-950); }
 h1 { font-size: var(--fs-h1); }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); }
-h4 { font: 600 var(--fs-h4) / 1.25 var(--font-display); }
+h4 { font: 600 var(--fs-h4) / 1.25 var(--font-head); letter-spacing: -0.02em; }
+:is(h1, h2, h3) em { font-style: normal; color: var(--ink-3); }
 em { font-style: italic; }
 
 .container { width: min(100% - 2 * var(--gutter), var(--max-w)); margin-inline: auto; }
 .section { padding-block: var(--section-y); }
-.surface-sand { background: var(--sand); }
-.surface-navy { background: var(--navy-900); color: var(--ivory); }
+.surface-sand { background: var(--stone-2); border-radius: var(--r-card); margin-inline: clamp(8px, 1.4vw, 20px); }
+.surface-navy { background: var(--navy-950); color: var(--ivory); }
 .surface-navy :is(h1, h2, h3, h4) { color: var(--ivory); }
+.surface-navy :is(h1, h2, h3) em { color: rgb(250 247 241 / 0.5); }
 
 /* Rótulo mono em caixa-alta — assinatura herdada da referência */
 .label {
-  font: 400 var(--fs-label) / 1.35 var(--font-mono);
-  letter-spacing: var(--tracking-mono);
+  font: 600 0.75rem / 1.35 var(--font-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold-text);
+  color: var(--ink-2);
 }
-.surface-navy .label { color: var(--gold-light); }
+.surface-navy .label { color: rgb(250 247 241 / 0.7); }
+/* Rótulo em pílula (cabeçalhos de seção) */
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+  padding: 7px 14px 7px 12px; border-radius: var(--r-pill); background: var(--white);
+  font: 600 0.8125rem / 1 var(--font-sans); letter-spacing: -0.005em; color: var(--navy-950);
+}
+.chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--navy-950); }
+.chip b { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.surface-sand .chip { background: var(--white); }
+.surface-navy .chip, .on-dark .chip { background: rgb(255 255 255 / 0.1); color: var(--ivory); }
+.surface-navy .chip::before, .on-dark .chip::before { background: var(--ivory); }
+.surface-navy .chip b, .on-dark .chip b { color: rgb(250 247 241 / 0.6); }
 
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--navy-950); outline-offset: 3px; }
 .surface-navy :focus-visible { outline-color: var(--ivory); }
 
 .sr-only {
