@@ -96,7 +96,7 @@ const ano = new Date().getFullYear();
 
   // Texto claro quando a pílula está sobre uma seção escura
   // Cálculo geométrico (não usa elementsFromPoint, que não responde durante a transição entre páginas).
-  // A pílula fica sempre a 40px do topo (14px no celular): mede-se pela posição fixa, não pela animada.
+  // A pílula fica sempre a 32px do topo (14px no celular): mede-se pela posição fixa, não pela animada.
   const painel = document.querySelector<HTMLElement>('.painel');
   const capaFoto = document.querySelector('[data-capa-foto]');
   const cobre = (el: Element, y: number) => { const r = el.getBoundingClientRect(); return r.height > 0 && y >= r.top && y <= r.bottom; };
@@ -191,7 +191,7 @@ const ano = new Date().getFullYear();
     --ink-2: #6b6b6b; /* cinza dos links (o #a1a1a1 da referência não passa no contraste sobre fundo claro) */
     position: fixed; inset: 0 0 auto; z-index: 50; pointer-events: none;
     display: flex; justify-content: center;
-    padding: max(40px, env(safe-area-inset-top)) var(--gutter) 0;
+    padding: max(32px, env(safe-area-inset-top)) var(--gutter) 0;
     transition: translate 0.2s ease-out;
   }
   .hdr--off { translate: 0 -100%; }
@@ -202,7 +202,7 @@ const ano = new Date().getFullYear();
   .pill {
     pointer-events: auto;
     display: flex; align-items: center;
-    height: 60px; padding: 10px 10px 9px 22px; border-radius: 155px;
+    height: 52px; padding: 8px 8px 7px 20px; border-radius: 155px;
     background: var(--glass);
     -webkit-backdrop-filter: blur(17px); backdrop-filter: blur(17px);
     font-family: var(--font-sans);
@@ -210,14 +210,14 @@ const ano = new Date().getFullYear();
 
   .brand {
     padding: 0 20px 0 6px; color: var(--ink); text-decoration: none; white-space: nowrap;
-    font: 800 1.5rem / 1 var(--font-sans); letter-spacing: -0.045em; text-transform: uppercase;
+    font: 800 1.3125rem / 1 var(--font-sans); letter-spacing: -0.045em; text-transform: uppercase;
     transition: color 0.2s ease;
   }
 
-  .links { display: flex; align-items: center; padding: 2px 16px 2px 18px; }
-  .links a { display: block; padding: 8px 13px; border-radius: 21px; text-decoration: none; }
+  .links { display: flex; align-items: center; padding: 2px 10px 2px 14px; }
+  .links a { display: block; padding: 8px 11px; border-radius: 21px; text-decoration: none; }
   .links span {
-    font-size: 1rem; font-weight: 500; letter-spacing: -0.3px; line-height: 1.3; white-space: nowrap;
+    font-size: 0.9375rem; font-weight: 500; letter-spacing: -0.3px; line-height: 1.3; white-space: nowrap;
     color: var(--ink-2); transition: color 0.3s ease-out;
   }
   .links a:hover span { color: var(--ink); transition-duration: 0.15s; }

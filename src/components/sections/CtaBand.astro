@@ -25,6 +25,8 @@ const html = (l: string) => l.replace(/\*(.+?)\*/g, '<em>$1</em>');
 </section>
 
 <style>
+  /* Logo depois do painel de abordagem, o respiro já vem dele */
+  :global(.apr-wrap) + .cta { margin-top: 0; }
   .cta { margin-top: clamp(64px, 9vw, 128px); padding-block: clamp(96px, 13vw, 176px) clamp(72px, 9vw, 120px); }
   .cta__inner { display: grid; justify-items: center; gap: var(--s-6); text-align: center; }
   .cta__title { font-size: clamp(2.5rem, 1.2rem + 5.2vw, 6.25rem); line-height: 0.98; letter-spacing: -0.045em; max-width: 15ch; }

@@ -29,7 +29,7 @@ import { oabTexto, site } from '@/content/site';
     cantoDir={['Consultivo', 'e contencioso']}
   />
 
-  <section class="section">
+  <section class="section sec-fim">
     <div class="container layout">
       <aside class="side">
         <SectionHeading numero="01" rotulo={t.intro.rotulo} linhas={t.intro.linhas} intro={t.intro.texto} />
@@ -92,6 +92,9 @@ import { oabTexto, site } from '@/content/site';
   .index a[aria-current] { background: var(--navy-950); color: var(--ivory); }
   .index a[aria-current] .index__n { color: rgb(250 247 241 / 0.6); }
   .list { display: grid; gap: 14px; }
+  /* Depois do último bloco, só um respiro curto até a faixa escura */
+  .sec-fim { padding-bottom: clamp(32px, 4vw, 56px); }
+  .sec-fim + :global(.cta) { margin-top: 0; }
   .missing { display: grid; gap: var(--s-4); justify-items: start; padding: clamp(28px, 4vw, 48px); background: var(--stone-2); border-radius: var(--r-card); }
   .missing__title { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); }
   .missing p { color: var(--ink-2); max-width: 56ch; }

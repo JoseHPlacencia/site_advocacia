@@ -72,7 +72,7 @@ const modalidades = site.contato.modalidades.map((m) => ({
   </section>
 
   <!-- Primeiro contato -->
-  <section class="section">
+  <section class="section sec-fim">
     <div class="container stack">
       <SectionHeading numero="03" rotulo={t.primeiroContato.rotulo} linhas={t.primeiroContato.linhas} />
       <ol role="list" class="steps">
@@ -128,6 +128,9 @@ const modalidades = site.contato.modalidades.map((m) => ({
   .note p { color: var(--ink); font-size: var(--fs-sm); }
   .note :global(svg) { flex: none; margin-top: 2px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* Depois dos botões, só um respiro curto até a faixa escura */
+  .sec-fim { padding-bottom: clamp(32px, 4vw, 56px); }
+  .sec-fim + :global(.cta) { margin-top: 0; }
 
   @media (min-width: 700px) { .steps { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 1024px) {
