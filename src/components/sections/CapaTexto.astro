@@ -77,7 +77,7 @@ const cidade = site.endereco ? `${site.endereco.cidade} / ${site.endereco.uf}` :
   }
 
   @media (max-width: 767px) {
-    .ct { padding-bottom: 30svh; }
+    .ct { padding-bottom: var(--s-6); }
     .ct__acoes { flex-direction: column; align-items: stretch; gap: var(--s-3); }
     .ct__acoes .ct__link { align-self: flex-start; }
   }

@@ -100,6 +100,11 @@ const modalidades = site.contato.modalidades.map((m) => (m === 'online' ? 'onlin
     border-top: 1px solid var(--line-2); font-size: 0.8125rem; line-height: 1.5; color: var(--ink-2);
   }
   .ft__notice { max-width: 70ch; }
+  /* Celular: blocos mais próximos, sem vazio depois das redes */
+  @media (max-width: 699px) {
+    .ft__top { gap: 36px; }
+    .ft__bottom { margin-top: 28px; }
+  }
   @media (min-width: 700px) { .ft__top { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1024px) {
     .ft__top { grid-template-columns: 1.5fr 0.8fr 1.3fr 0.6fr; gap: var(--s-7); }

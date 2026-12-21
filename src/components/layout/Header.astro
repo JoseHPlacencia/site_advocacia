@@ -1,21 +1,29 @@
 ---
 /*
  * Nav flutuante em "pílula de vidro" — mesmo formato, coloração e funcionamento da nav de hyperfocus.cc:
- * - Pílula centralizada, a 40px do topo (20px no celular), vidro cinza translúcido rgba(198,198,198,.2) + blur(17px), raio 155px.
+ * - Pílula centralizada, a 40px do topo (14px no celular), vidro cinza translúcido rgba(198,198,198,.2) + blur(17px), raio 155px.
  * - Marca forte à esquerda; links em cinza que escurecem no hover (0,15s) e ficam pretos na página atual.
  * - Some ao rolar para baixo e volta ao rolar para cima (translateY, 0,2s ease-out). Entra deslizando do topo no carregamento.
- * - Celular: marca + ícone de três linhas → camada de vidro fosco em tela cheia com os links centralizados; o ícone vira X.
+ * - Celular: pílula compacta (marca + ícone de duas linhas). As opções abrem como em mouthwash.studio: a página some num
+ *   fundo liso, links grandes à esquerda, seta que expande subitens, contatos no rodapé; as duas linhas se juntam e viram X.
  * - Adaptação deste site: sobre seções escuras (capa, topo das páginas, faixa de chamada, rodapé) o texto fica claro,
  *   para manter a leitura; o vidro é o mesmo.
  */
 import { url, rota } from '@/lib/url';
 import { nav } from '@/lib/nav';
-import { site } from '@/content/site';
+import { site, oabTexto } from '@/content/site';
+import { areas } from '@/content/areas';
+import { whatsappUrl } from '@/lib/whatsapp';
 
 interface Props { transparente?: boolean }
 const atual = rota(Astro.url.pathname);
 const isAtual = (href: string) => (href === '/' ? atual === '/' : atual.startsWith(href));
 const links = nav.slice(1);
+// Subitens do menu do celular (só onde a página tem âncoras)
+const subitens: Record<string, { href: string; label: string }[]> = {
+  '/areas-de-atuacao': areas.map((a) => ({ href: `/areas-de-atuacao#${a.slug}`, label: a.nome })),
+};
+const ano = new Date().getFullYear();
 ---
 
 <header class="hdr" data-hdr>
@@ -40,10 +48,35 @@ const links = nav.slice(1);
     </div>
   </div>
   <ul role="list" class="ov__links">
-    {nav.map((item, i) => (
-      <li style={`--i: ${i}`}><a href={url(item.href)} aria-current={isAtual(item.href) ? 'page' : undefined}>{item.label}</a></li>
-    ))}
+    {nav.map((item, i) => {
+      const subs = subitens[item.href] ?? [];
+      return (
+        <li style={`--i: ${i}`}>
+          <div class="ov__row">
+            <a href={url(item.href)} aria-current={isAtual(item.href) ? 'page' : undefined}>{item.label}</a>
+            {subs.length > 0 && (
+              <button type="button" aria-expanded="false" aria-controls={`menu-sub-${i}`} data-menu-sub>
+                <span class="sr-only">Mostrar {item.label}</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7l6 6 6-6" /></svg>
+              </button>
+            )}
+          </div>
+          {subs.length > 0 && (
+            <div class="ov__drop" id={`menu-sub-${i}`} inert>
+              <ul role="list">{subs.map((s) => <li><a href={url(s.href)}>{s.label}</a></li>)}</ul>
+            </div>
+          )}
+        </li>
+      );
+    })}
   </ul>
+  <div class="ov__foot">
+    <ul role="list">
+      <li><a href={whatsappUrl()} target="_blank" rel="noopener">WhatsApp<span aria-hidden="true"> ↗</span><span class="sr-only"> (abre em nova aba)</span></a></li>
+      <li><a href={`mailto:${site.contato.email}`}>{site.contato.email}</a></li>
+    </ul>
+    <p>{site.nome} ©{ano} · {oabTexto}</p>
+  </div>
 </dialog>
 
 <script>
@@ -63,7 +96,7 @@ const links = nav.slice(1);
 
   // Texto claro quando a pílula está sobre uma seção escura
   // Cálculo geométrico (não usa elementsFromPoint, que não responde durante a transição entre páginas).
-  // A pílula fica sempre a 40px do topo (20px no celular): mede-se pela posição fixa, não pela animada.
+  // A pílula fica sempre a 40px do topo (14px no celular): mede-se pela posição fixa, não pela animada.
   const painel = document.querySelector<HTMLElement>('.painel');
   const cobre = (el: Element, y: number) => { const r = el.getBoundingClientRect(); return r.height > 0 && y >= r.top && y <= r.bottom; };
   const tom = () => {
@@ -104,16 +137,47 @@ const links = nav.slice(1);
     void dlg.offsetWidth; // força o estado inicial antes da transição
     dlg.classList.add('is-open');
   };
-  const close = () => {
+  const close = (depois?: () => void) => {
     dlg.classList.remove('is-open');
     openBtn.setAttribute('aria-expanded', 'false');
     document.documentElement.classList.remove('menu-open');
     window.__lenis?.start();
-    const done = () => { dlg.close(); openBtn.focus(); };
+    const done = () => { dlg.close(); openBtn.focus({ preventScroll: true }); depois?.(); };
     reduce ? done() : setTimeout(done, 300);
   };
   openBtn.addEventListener('click', open);
-  closeBtn.addEventListener('click', close);
+  closeBtn.addEventListener('click', () => close());
+
+  // Seta: expande os subitens
+  dlg.querySelectorAll<HTMLButtonElement>('[data-menu-sub]').forEach((b) => b.addEventListener('click', () => {
+    const abrir = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(abrir));
+    document.getElementById(b.getAttribute('aria-controls')!)!.toggleAttribute('inert', !abrir);
+  }));
+
+  // Link para a própria página: não há navegação, então fecha o menu e vai até a âncora
+  const limpo = (p: string) => p.replace(/\/$/, '');
+  dlg.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('a');
+    if (!a || a.target || a.origin !== location.origin || limpo(a.pathname) !== limpo(location.pathname)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const alvo = a.hash ? document.getElementById(decodeURIComponent(a.hash.slice(1))) : null;
+    close(() => {
+      if (!alvo) return;
+      history.pushState(null, '', a.hash);
+      if (window.__lenis) window.__lenis.scrollTo(alvo); else alvo.scrollIntoView();
+    });
+  });
+  // Voltar pelo histórico com o menu aberto: reaparece fechado
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted || !dlg.open) return;
+    dlg.classList.remove('is-open');
+    dlg.close();
+    openBtn.setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('menu-open');
+    window.__lenis?.start();
+  });
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   matchMedia('(min-width: 900px)').addEventListener('change', (m) => { if (m.matches && dlg.open) close(); });
 </script>
@@ -158,60 +222,74 @@ const links = nav.slice(1);
   .links a[aria-current='page'] span { color: var(--ink); }
   .links a:focus-visible, .brand:focus-visible, .burger:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-  /* Ícone de três linhas → X */
-  .burger { position: relative; width: 44px; height: 44px; flex: none; margin-left: auto; color: var(--ink); }
-  .burger i, .burger i::before, .burger i::after {
-    position: absolute; left: 50%; width: 24px; height: 2px; margin-left: -12px; background: currentColor;
-    transition: rotate 0.25s cubic-bezier(0.23, 1, 0.32, 1), translate 0.25s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.15s ease;
+  /* Ícone de duas linhas → X (mouthwash.studio): as linhas se juntam e só então giram */
+  .burger { position: relative; width: 44px; height: 44px; flex: none; margin-left: auto; color: var(--ink); border-radius: 50%; }
+  .burger i::before, .burger i::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; margin: -1px 0 0 -8px; background: currentColor;
+    transition: rotate 0.18s cubic-bezier(0.23, 1, 0.32, 1), translate 0.15s cubic-bezier(0.42, 0, 0, 1) 0.14s;
   }
-  .burger i { top: 50%; margin-top: -1px; }
-  .burger i::before, .burger i::after { content: ''; left: 0; margin-left: 0; }
-  .burger i::before { translate: 0 -6px; }
-  .burger i::after { translate: 0 6px; }
-  .burger.is-x i { background: transparent; }
-  .burger.is-x i::before { translate: 0 0; rotate: 45deg; }
-  .burger.is-x i::after { translate: 0 0; rotate: -45deg; }
+  .burger i::before { translate: 0 -3px; }
+  .burger i::after { translate: 0 3px; }
+  .ov.is-open .is-x i::before, .ov.is-open .is-x i::after {
+    translate: 0 0; transition: translate 0.2s cubic-bezier(0.42, 0, 0, 1), rotate 0.35s cubic-bezier(0.23, 1, 0.32, 1) 0.2s;
+  }
+  .ov.is-open .is-x i::before { rotate: 45deg; }
+  .ov.is-open .is-x i::after { rotate: -45deg; }
 
   @media (max-width: 899px) {
-    .hdr { padding-top: max(20px, env(safe-area-inset-top)); padding-inline: 35px; }
-    .hdr .pill { width: 100%; max-width: 420px; height: 62px; padding: 0 9px 0 22px; }
+    .hdr { padding-top: max(14px, env(safe-area-inset-top)); padding-inline: 20px; }
+    .hdr .pill, .pill--menu { width: 188px; height: 48px; padding: 0 4px 0 18px; }
     .links { display: none; }
-    .brand { padding: 0; }
+    .brand { padding: 0; font-size: 1.125rem; }
   }
   @media (min-width: 900px) { .burger { display: none; } }
 
-  /* ---------- Camada do menu (vidro fosco em tela cheia) ---------- */
+  /* ---------- Menu do celular (abertura de mouthwash.studio) ---------- */
   .ov {
+    --ink: #000;
     position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0;
-    background: rgb(214 214 214 / 0.62);
-    -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px);
-    color: #1f1f1f; overflow: hidden auto;
+    background: var(--stone); color: var(--ink); overflow: hidden auto; overscroll-behavior: contain;
     display: none; flex-direction: column;
     opacity: 0; transition: opacity 0.3s ease;
   }
   .ov[open] { display: flex; }
   .ov.is-open { opacity: 1; }
   .ov::backdrop { background: transparent; }
-  .ov__bar { display: flex; justify-content: center; padding: max(20px, env(safe-area-inset-top)) 35px 0; }
-  .pill--menu { width: 100%; max-width: 420px; height: 62px; padding: 0 9px 0 22px; background: rgb(198 198 198 / 0.2); --ink: #000; }
-  .pill--menu .brand { padding: 0; }
-  .ov__links { margin-block: auto; padding-block: 48px; display: grid; justify-items: center; text-align: center; }
-  .ov__links a {
-    display: block; padding: 6px 16px; color: #1f1f1f; text-decoration: none;
-    font: 400 1.75rem / 1.5 var(--font-sans); letter-spacing: -1.6px;
-    opacity: 0; translate: 0 12px;
-    transition: opacity 0.35s ease, translate 0.45s cubic-bezier(0.23, 1, 0.32, 1), color 0.15s ease;
-    transition-delay: calc(80ms + var(--i) * 45ms);
-  }
-  .ov.is-open .ov__links a { opacity: 1; translate: 0 0; }
-  .ov__links a:hover { color: #000; }
-  .ov__links a[aria-current='page'] { color: #000; font-weight: 600; }
+  .ov__bar { position: sticky; top: 0; z-index: 1; flex: none; display: flex; justify-content: center; padding: max(14px, env(safe-area-inset-top)) 20px 0; }
+  /* A pílula compacta se estica até as bordas */
+  .pill--menu { transition: width 0.3s cubic-bezier(0.23, 1, 0.32, 1), padding 0.3s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.3s; }
+  .is-x { transition: margin 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
+  .ov.is-open .pill--menu { width: 100%; padding-inline: 0; background-color: transparent; transition-duration: 0.5s; }
+  .ov.is-open .is-x { margin-right: -12px; transition-duration: 0.5s; } /* X alinhado à seta */
+
+  .ov__links { flex: none; padding: 44px 20px 0; }
+  .ov__links > li { opacity: 0; transition: opacity 0.2s ease; }
+  .ov.is-open .ov__links > li { opacity: 1; transition: opacity 0.35s ease calc(var(--i) * 40ms); }
+  .ov__row { display: flex; align-items: center; min-height: 48px; }
+  .ov a { color: inherit; text-decoration: none; transition: opacity 0.25s; }
+  .ov__row a { padding-block: 4px; font: 600 clamp(1.875rem, 10vw, 2.75rem) / 1 var(--font-sans); letter-spacing: -0.05em; white-space: nowrap; }
+  .ov__links a[aria-current='page'] { opacity: 0.5; }
+  .ov__row button { flex: 1; align-self: stretch; min-width: 44px; display: flex; align-items: center; justify-content: flex-end; color: inherit; cursor: pointer; }
+  .ov__row svg { transition: rotate 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
+  .ov__row button[aria-expanded='true'] svg { rotate: 180deg; }
+
+  .ov__drop { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
+  .ov__drop:not([inert]) { grid-template-rows: 1fr; }
+  .ov__drop > ul { min-height: 0; overflow: clip; opacity: 0; transition: opacity 0.1s ease; }
+  .ov__drop:not([inert]) > ul { opacity: 1; transition: opacity 0.35s ease; }
+  .ov__drop li:first-child { padding-top: 8px; }
+  .ov__drop li:last-child { padding-bottom: 24px; }
+  .ov__drop a { display: flex; align-items: center; min-height: 40px; font: 600 1.25rem / 1.1 var(--font-sans); letter-spacing: -0.03em; }
+
+  .ov__foot { display: grid; gap: 24px; margin-top: auto; padding: 48px 20px max(24px, env(safe-area-inset-bottom)); font: 600 1rem / 1.2 var(--font-sans); letter-spacing: -0.02em; }
+  .ov__foot a { display: inline-flex; align-items: center; min-height: 36px; white-space: pre; }
+  .ov__foot p { font-size: 0.875rem; }
+  @media (hover: hover) { .ov a:hover { opacity: 0.5; } }
   .ov :focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 
   :global(html.menu-open) { overflow: hidden; }
 
   @media (prefers-reduced-motion: reduce) {
-    .hdr, .ov, .ov__links a, .burger i, .burger i::before, .burger i::after { transition: none !important; }
-    .ov__links a { opacity: 1; translate: 0 0; }
+    .hdr, .ov, .ov *, .burger i::before, .burger i::after { transition: none !important; }
   }
 </style>
