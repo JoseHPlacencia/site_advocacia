@@ -10,7 +10,7 @@ const t = home.areas;
 ---
 
 {areas.length > 0 && (
-  <section class="section" aria-label={t.rotulo}>
+  <section class="section ap-sec" aria-label={t.rotulo}>
     <div class="container ap">
       <div class="ap__head">
         <SectionHeading numero="01" rotulo={t.rotulo} linhas={t.linhas} intro={t.intro} />
@@ -24,6 +24,8 @@ const t = home.areas;
 )}
 
 <style>
+  /* No computador, o respiro até o painel seguinte já vem dele */
+  @media (min-width: 768px) { .ap-sec { padding-bottom: 0; } }
   .ap { display: grid; gap: clamp(40px, 5vw, 72px); }
   .ap__head { display: grid; gap: var(--s-6); align-items: end; justify-items: start; }
   .ap__grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }

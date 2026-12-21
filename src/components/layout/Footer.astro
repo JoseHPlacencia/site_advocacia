@@ -48,7 +48,7 @@ const modalidades = site.contato.modalidades.map((m) => (m === 'online' ? 'onlin
       </div>
 
       {site.redes.length > 0 && (
-        <div class="ft__col" data-reveal style="--d: 240ms">
+        <div class="ft__col ft__col--redes" data-reveal style="--d: 240ms">
           <h2 class="ft__h">Redes</h2>
           <ul role="list" class="ft__social">
             {site.redes.map((r) => (
@@ -96,7 +96,7 @@ const modalidades = site.contato.modalidades.map((m) => (m === 'online' ? 'onlin
   }
   .ft__col .ft__social a:hover { background: var(--stone-2); }
   .ft__bottom {
-    display: grid; gap: var(--s-3); margin-top: var(--s-9); padding-top: var(--s-5);
+    display: grid; gap: var(--s-3); margin-top: 40px; padding-top: var(--s-5);
     border-top: 1px solid var(--line-2); font-size: 0.8125rem; line-height: 1.5; color: var(--ink-2);
   }
   .ft__notice { max-width: 70ch; }
@@ -107,7 +107,11 @@ const modalidades = site.contato.modalidades.map((m) => (m === 'online' ? 'onlin
   }
   @media (min-width: 700px) { .ft__top { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1024px) {
-    .ft__top { grid-template-columns: 1.5fr 0.8fr 1.3fr 0.6fr; gap: var(--s-7); }
+    /* Redes fica sob a apresentação, para não sobrar uma coluna quase vazia */
+    .ft__top { grid-template-columns: 1.6fr 0.8fr 1.2fr; grid-template-rows: auto 1fr; gap: var(--s-6) var(--s-7); }
+    .ft__top > :nth-child(2), .ft__top > :nth-child(3) { grid-row: 1 / span 2; }
+    .ft__col--redes { grid-column: 1; grid-row: 2; }
+    .ft__col--redes .ft__h { margin-bottom: var(--s-3); }
     .ft__bottom { grid-template-columns: auto 1fr auto; align-items: start; gap: var(--s-7); }
   }
 </style>
